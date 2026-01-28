@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corpus Forge | Vibecode Labs</title>
+    <!-- Fonts & Tailwind -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepNavy: '#02040a',
+                        glassBlack: 'rgba(5, 10, 20, 0.7)',
+                        neonBlue: '#00f3ff',
+                        neonPurple: '#bc13fe',
+                        neonGreen: '#0aff68',
+                        offWhite: '#e2e8f0',
+                    },
+                    fontFamily: {
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #02040a; color: #e2e8f0; }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .glass:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .grid-bg {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative overflow-x-hidden selection:bg-neonGreen/30 selection:text-white">
+
+    <!-- Background -->
+    <div class="fixed inset-0 grid-bg pointer-events-none z-0"></div>
+    <div class="fixed inset-0 bg-gradient-to-b from-transparent via-deepNavy/80 to-deepNavy pointer-events-none z-0"></div>
+
+    <!-- Nav -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-6 mix-blend-difference text-white">
+        <a href="../index.html" class="flex items-center gap-2 group w-fit">
+            <span class="font-mono text-neonGreen group-hover:-translate-x-1 transition-transform">←</span>
+            <span class="font-display tracking-widest text-sm">RETURN_LABS</span>
+        </a>
+    </nav>
+
+    <main class="relative z-10 pt-32 px-6 md:px-12 max-w-5xl mx-auto pb-24">
+        
+        <!-- Header -->
+        <header class="mb-16 border-b border-white/10 pb-16">
+            <h1 class="text-5xl md:text-7xl font-display font-bold mb-6 tracking-tighter text-white">
+                CORPUS_<span class="text-neonGreen">FORGE</span>
+            </h1>
+            <div class="flex flex-col md:flex-row gap-8 justify-between items-start md:items-end">
+                <p class="max-w-xl text-lg text-white/60 font-mono leading-relaxed">
+                    > INITIALIZING_MINING_PROTOCOLS...<br>
+                    > SELECT_TOOL_TO_BEGIN<br><br>
+                    A cli-grade toolkit for extracting linguistic datasets from the YouTube Data API. Runs entirely in your browser.
+                </p>
+                <div class="font-mono text-xs text-neonGreen/80 bg-neonGreen/5 px-4 py-2 rounded border border-neonGreen/20">
+                    STATUS: READY<br>
+                    API_KEY: REQUIRED
+                </div>
+            </div>
+        </header>
+
+        <!-- Tools Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <!-- Tool 1: Subtitles -->
+            <a href="subtitles.html" class="glass rounded-xl p-8 group relative overflow-hidden flex flex-col h-64 justify-between hover:border-neonGreen/50 transition-colors duration-300">
+                <div class="absolute inset-0 bg-gradient-to-br from-neonGreen/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-mono text-xs text-neonGreen border border-neonGreen/30 px-2 py-0.5 rounded">TXT / XML / JSON</span>
+                        <span class="text-2xl">📝</span>
+                    </div>
+                    <h2 class="text-3xl font-display font-bold text-white mb-2 group-hover:text-neonGreen transition-colors">Subtitle Extractor</h2>
+                    <p class="text-white/50 text-sm">Download official or auto-generated captions from any video. Supports multiple languages and formats.</p>
+                </div>
+                
+                <div class="relative z-10 font-mono text-xs text-white/40 group-hover:text-neonGreen transition-colors">
+                    > EXECUTE_TOOL
+                </div>
+            </a>
+
+            <!-- Tool 2: Comments -->
+            <a href="comments.html" class="glass rounded-xl p-8 group relative overflow-hidden flex flex-col h-64 justify-between hover:border-neonPurple/50 transition-colors duration-300">
+                <div class="absolute inset-0 bg-gradient-to-br from-neonPurple/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-mono text-xs text-neonPurple border border-neonPurple/30 px-2 py-0.5 rounded">CSV / JSON</span>
+                        <span class="text-2xl">💬</span>
+                    </div>
+                    <h2 class="text-3xl font-display font-bold text-white mb-2 group-hover:text-neonPurple transition-colors">Comment Miner</h2>
+                    <p class="text-white/50 text-sm">Extract thousands of comments for sentiment analysis. Supports sorting, pagination, and recursive replies.</p>
+                </div>
+                
+                <div class="relative z-10 font-mono text-xs text-white/40 group-hover:text-neonPurple transition-colors">
+                    > EXECUTE_TOOL
+                </div>
+            </a>
+
+        </div>
+
+        <!-- Info Block -->
+        <div class="mt-16 p-6 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-white/60">
+            <span class="text-neonBlue">i</span> NOTE: These tools operate client-side. You must provide a valid 
+            <a href="https://console.cloud.google.com/apis/credentials" target="_blank" class="text-white underline hover:no-underline">YouTube Data API Key</a>. 
+            Your key is never stored on any server.
+        </div>
+
+    </main>
+
+    <!-- Command Palette Script -->
+    <script src="../../../assets/js/command-palette.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+             // Initialize Command Palette (Check paths)
+             // The script assumes a certain relative path for pages. 
+             // Since we are 3 levels deep (projects/vibecode/corpus-forge), the standard palette might need adjustment?
+             // Actually, the palette class tries to auto-detect depth. Let's see if it works.
+             if(window.CommandPalette) new window.CommandPalette();
+        });
+    </script>
+
+</body>
+</html>

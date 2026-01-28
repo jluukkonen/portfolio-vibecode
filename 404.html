@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 | Signal Lost</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #000;
+      color: #fff;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      cursor: none;
+      /* Hide default cursor */
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Custom Cursor */
+    #custom-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 20px;
+      height: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      mix-blend-mode: difference;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s;
+    }
+
+    /* Glitch Text Effect */
+    .glitch {
+      position: relative;
+    }
+
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .glitch::before {
+      left: 2px;
+      text-shadow: -2px 0 #ff00c1;
+      clip: rect(44px, 450px, 56px, 0);
+      animation: glitch-anim 5s infinite linear alternate-reverse;
+    }
+
+    .glitch::after {
+      left: -2px;
+      text-shadow: -2px 0 #00fff9;
+      clip: rect(44px, 450px, 56px, 0);
+      animation: glitch-anim2 5s infinite linear alternate-reverse;
+    }
+
+    @keyframes glitch-anim {
+      0% {
+        clip: rect(30px, 9999px, 10px, 0);
+      }
+
+      20% {
+        clip: rect(80px, 9999px, 90px, 0);
+      }
+
+      40% {
+        clip: rect(10px, 9999px, 50px, 0);
+      }
+
+      60% {
+        clip: rect(40px, 9999px, 20px, 0);
+      }
+
+      80% {
+        clip: rect(70px, 9999px, 60px, 0);
+      }
+
+      100% {
+        clip: rect(20px, 9999px, 80px, 0);
+      }
+    }
+
+    @keyframes glitch-anim2 {
+      0% {
+        clip: rect(10px, 9999px, 80px, 0);
+      }
+
+      20% {
+        clip: rect(60px, 9999px, 10px, 0);
+      }
+
+      40% {
+        clip: rect(30px, 9999px, 50px, 0);
+      }
+
+      60% {
+        clip: rect(90px, 9999px, 20px, 0);
+      }
+
+      80% {
+        clip: rect(20px, 9999px, 40px, 0);
+      }
+
+      100% {
+        clip: rect(50px, 9999px, 30px, 0);
+      }
+    }
+
+    /* Scanline Overlay */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.5) 51%);
+      background-size: 100% 4px;
+      animation: scanline 0.2s linear infinite;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.1;
+    }
+  </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen">
+
+  <div class="scanlines"></div>
+  <div id="custom-cursor"></div>
+
+  <!-- Black Hole Canvas -->
+  <canvas id="void-canvas" class="fixed inset-0 z-0"></canvas>
+
+  <!-- Overlay Content -->
+  <div class="relative z-10 text-center space-y-8 select-none">
+
+    <div class="border border-red-500/30 bg-black/50 backdrop-blur-sm p-8 max-w-lg mx-auto rounded">
+      <h1
+        class="text-7xl md:text-9xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-tr from-white to-gray-600 mb-4 tracking-tighter mix-blend-difference glitch"
+        data-text="404">
+        404
+      </h1>
+
+      <div class="font-mono text-red-500 text-sm md:text-base tracking-widest mb-8 animate-pulse">
+        ⚠ SIGNAL_LOST // CONNECTION_TERMINATED
+      </div>
+
+      <p class="font-mono text-gray-400 text-xs md:text-sm mb-8 leading-relaxed">
+        The coordinates you entered do not map to any known sector.<br>
+        You have drifted into the void. gravity is increasing.
+      </p>
+
+      <a href="index.html"
+        class="group relative inline-flex items-center justify-center px-8 py-3 font-mono text-sm tracking-widest text-white transition-all duration-200 bg-transparent border border-white/20 hover:border-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-black focus:ring-white">
+        <span
+          class="absolute inset-0 w-full h-full -mt-1 rounded-lg opacity-30 bg-gradient-to-b from-transparent via-transparent to-gray-700"></span>
+        <span class="relative">INITIATE_EMERGENCY_RETURN</span>
+        <span class="ml-2 transition-transform duration-200 group-hover:translate-x-1">→</span>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Void Script -->
+  <script>
+    const canvas = document.getElementById('void-canvas');
+    const ctx = canvas.getContext('2d');
+    const cursor = document.getElementById('custom-cursor');
+
+    let width, height;
+    let particles = [];
+    const particleCount = 400;
+    let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
+    // Resize
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      mouse.x = width / 2;
+      mouse.y = height / 2;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Mouse Track
+    document.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+
+      // Cursor Follow
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+
+    // Hover Effect on Button (Distort Cursor)
+    const btn = document.querySelector('a');
+    btn.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(2)';
+      cursor.style.borderColor = '#ef4444'; // Red
+      cursor.style.mixBlendMode = 'normal';
+      cursor.style.background = 'rgba(239, 68, 68, 0.2)';
+    });
+    btn.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+      cursor.style.borderColor = 'rgba(255, 255, 255, 0.5)';
+      cursor.style.mixBlendMode = 'difference';
+      cursor.style.background = 'transparent';
+    });
+
+
+    // Particle Class (Spiraling into center)
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.angle = Math.random() * Math.PI * 2;
+        this.radius = Math.random() * Math.max(width, height); // Start far out
+        this.speed = Math.random() * 2 + 0.5;
+        this.size = Math.random() * 2;
+        this.color = Math.random() > 0.9 ?
+          `rgba(255, 50, 50, ${Math.random() * 0.5})` : // Rare Red
+          `rgba(255, 255, 255, ${Math.random() * 0.3})`; // Common White
+      }
+
+      update() {
+        // Determine target: The center of screen
+        const centerX = width / 2;
+        const centerY = height / 2;
+
+        // Move towards center (Radius decrease)
+        this.radius -= this.speed;
+        // Rotate (Angle increase) - Swirl effect
+        this.angle += 0.005 * this.speed;
+
+        // If sucked in, reset to outside
+        if (this.radius < 5) {
+          this.reset();
+          this.radius = Math.max(width, height) / 1.5; // Respawn at edge
+        }
+      }
+
+      draw() {
+        const centerX = width / 2;
+        const centerY = height / 2;
+
+        const x = centerX + Math.cos(this.angle) * this.radius;
+        const y = centerY + Math.sin(this.angle) * this.radius;
+
+        // Interaction: Distort if mouse is near
+        const dx = x - mouse.x;
+        const dy = y - mouse.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        // Gravity Well effect around mouse
+        let renderX = x;
+        let renderY = y;
+
+        if (dist < 200) {
+          const force = (200 - dist) / 200;
+          renderX += dx * force * 0.5; // Push away like a repulsive field? Or suck in?
+          // Let's make it suck in slightly to current mouse position
+          renderX -= (dx * force * 15) * 0.05;
+          renderY -= (dy * force * 15) * 0.05;
+        }
+
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(renderX, renderY, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Init Particles
+    for (let i = 0; i < particleCount; i++) {
+      particles.push(new Particle());
+    }
+
+    // Animation Loop
+    function animate() {
+      // Trail Effect
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+      ctx.fillRect(0, 0, width, height);
+
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,30 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "vibe_coding/**",
+      "essays/sentiment/backend/**",
+      "projects/vibecode/corpus-forge/backend/**",
+      "subtitle_extractor_standalone/**",
+      "**/venv/**",
+      "**/*.sh",
+      "**/*.py",
+      ".venv/**",
+      ".git/**"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(jpg|jpeg|gif|png|webp|svg|css|js|glb|gltf|woff|woff2|mp4|ico)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      }
+    ]
+  }
+}

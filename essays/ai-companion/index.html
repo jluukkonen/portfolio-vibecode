@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neuro-SLA: Redefining Language</title>
+  <meta name="description"
+    content="Emergent neurotechnologies, AI, and the reconceptualisation of second language acquisition." />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Neuro-SLA: Redefining Language | Joonas Luukkonen" />
+  <meta property="og:description"
+    content="How EEG decoding and Large Language Models are challenging our understanding of how we acquire second languages." />
+  <meta property="og:image" content="https://joonasluukkonen.fi/assets/images/preview-neuro-sla.png" />
+  <meta property="twitter:card" content="summary_large_image" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+          colors: {
+            'vivid-azure': '#2D8CFF',
+            'paper-bg': '#fdfbf7',
+            'ink-black': '#1a1a1a',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #fdfbf7;
+      color: #1a1a1a;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: #d1d5db;
+      border-radius: 20px;
+    }
+
+    .drop-cap::first-letter {
+      float: left;
+      font-size: 3.5rem;
+      line-height: 3rem;
+      font-weight: 700;
+      margin-right: 0.75rem;
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Animation Utilities */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s ease-out;
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+  <!-- Vibe Systems -->
+  <script src="../../assets/js/command-palette.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      if (window.CommandPalette) new window.CommandPalette();
+    });
+  </script>
+</head>
+
+<body class="antialiased overflow-x-hidden selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- 3D Background Container -->
+  <div id="canvas-container" class="fixed inset-0 z-0 pointer-events-none w-full h-full"></div>
+
+  <!-- Scroll Progress Bar -->
+  <div class="fixed top-0 left-0 h-1 bg-indigo-600 z-50 transition-all duration-100 ease-out" id="scroll-progress"
+    style="width: 0%"></div>
+
+  <div class="relative z-10">
+
+    <!-- Header / Hero (Split Layout) -->
+    <header
+      class="relative w-full min-h-[100dvh] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center px-6 md:px-12 pt-20 overflow-hidden">
+
+      <!-- Back Button -->
+      <a href="../../essays.html"
+        class="fixed top-8 left-8 z-50 font-sans text-sm font-bold text-indigo-600 hover:text-indigo-800 no-underline bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full border border-stone-200 shadow-sm transition-all hover:scale-105">
+        ← Back
+      </a>
+
+      <!-- Left Column: Typography -->
+      <div class="col-span-1 lg:col-span-7 z-10 reveal active pl-2 lg:pl-12 flex flex-col justify-center">
+        <div
+          class="inline-block self-start px-4 py-1.5 rounded-full border border-slate-300 bg-white/50 backdrop-blur-sm text-xs font-semibold uppercase tracking-widest text-slate-500 mb-8">
+          Academic Essay • Dec 2025
+        </div>
+        <h1
+          class="text-5xl md:text-7xl lg:text-8xl font-serif font-bold leading-[1.1] text-slate-900 mb-8 tracking-tight">
+          Emergent <br />
+          Neurotechnologies, <br />
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">AI</span>, & <span
+            class="italic font-light text-slate-600">Language</span>
+        </h1>
+        <p class="text-xl text-slate-600 font-light max-w-xl leading-relaxed border-l border-slate-300 pl-6">
+          How EEG decoding and Large Language Models are challenging our understanding of how we acquire second
+          languages.
+        </p>
+        <div class="flex items-center gap-3 mt-12">
+          <div class="w-10 h-[1px] bg-slate-400"></div>
+          <p class="text-sm font-medium text-slate-500 uppercase tracking-widest">Joonas Luukkonen</p>
+          <span class="text-slate-300">•</span>
+          <p class="text-xs text-slate-400 uppercase tracking-wide">University of Eastern Finland (Joensuu)</p>
+        </div>
+      </div>
+
+      <!-- Right Column: Visual Space (Handled by 3D BG) -->
+      <div class="hidden lg:block lg:col-span-5 h-full"></div>
+    </header>
+
+    <main class="pb-32">
+
+      <!-- Section 1: Introduction (Editorial Grid) -->
+      <section id="introduction" class="py-32 bg-white/90 backdrop-blur-xl relative z-10 border-b border-slate-100/50">
+        <div class="max-w-[90rem] mx-auto px-6 lg:px-12">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-16">
+
+            <!-- Sidebar: Context & Notes -->
+            <div class="lg:col-span-4 space-y-12 lg:sticky lg:top-32 h-fit">
+              <div class="flex items-center gap-4">
+                <span class="text-6xl font-serif text-slate-100">01</span>
+                <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400">Context</h2>
+              </div>
+
+              <!-- Pull Quote -->
+              <div class="relative group">
+                <div
+                  class="absolute -left-4 top-0 bottom-0 w-1 bg-indigo-500 rounded-full transition-all group-hover:h-full h-12">
+                </div>
+                <p class="text-2xl font-serif italic text-slate-800 leading-relaxed pl-2">
+                  "Bridging psychological constructs like aptitude with measurable neural markers."
+                </p>
+              </div>
+
+              <div class="text-sm text-slate-500 font-mono">
+                <p class="mb-2 uppercase tracking-wider text-xs font-bold text-slate-400">Key Question</p>
+                If language can be decoded directly from neural signals, what is the role of the learner?
+              </div>
+            </div>
+
+            <!-- Main Body Text -->
+            <div class="lg:col-span-7 lg:col-start-6">
+              <h2 class="text-4xl font-serif font-bold text-slate-900 mb-12">The New Frontier</h2>
+
+              <p class="text-xl text-slate-700 leading-loose mb-12 drop-cap">
+                The nature of language and the process of acquiring it are being reconsidered. Recent demonstrations,
+                such
+                as <span class="bg-blue-50 text-blue-900 px-1 rounded">EEG-based inner-speech decoding</span> and
+                AI-mediated literacy, illustrate how language can be externally
+                represented in ways that challenge traditional understandings.
+              </p>
+
+              <p class="text-xl text-slate-700 leading-loose">
+                These developments raise fundamental questions for Second Language Acquisition (SLA): if language can be
+                decoded directly from neural signals or generated by AI without understanding, how do cognitive
+                processes
+                and individual differences interact with the biological substrates of language?
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: AI vs Human (Visualization) -->
+      <section id="redefining" class="py-24 relative z-10">
+        <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-16 items-center reveal">
+          <div>
+            <div class="flex items-center gap-4 mb-8">
+              <span class="text-6xl font-serif text-slate-300">02</span>
+              <h2 class="text-3xl font-serif font-bold">AI vs. Human Cognition</h2>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 mb-4">The Symbol Grounding Problem</h3>
+            <p class="text-slate-600 leading-relaxed mb-6">
+              LLMs demonstrate remarkable proficiency in generating coherent text but operate solely on statistical
+              associations. They illustrate Floridi's concept of <strong>"agency without intelligence"</strong>.
+            </p>
+            <p class="text-slate-600 leading-relaxed">
+              In contrast, human language is <strong>embodied</strong>. Our understanding is grounded in sensorimotor
+              experiences. This distinction is crucial for SLA theory, which emphasizes mapping linguistic forms to
+              real-world meanings.
+            </p>
+
+            <div class="flex gap-4 mt-8">
+              <div class="flex items-center gap-2 text-sm text-slate-500">
+                <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                <span>Statistical Form</span>
+              </div>
+              <div class="flex items-center gap-2 text-sm text-slate-500">
+                <div class="w-3 h-3 rounded-full bg-orange-500"></div>
+                <span>Embodied Meaning</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Visualization Re-implementation -->
+          <div>
+            <div
+              class="w-full bg-white rounded-xl shadow-lg border border-slate-100 p-8 my-12 overflow-hidden relative">
+              <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-orange-500"></div>
+
+              <div class="flex justify-between items-center mb-8">
+                <h3 class="text-xl font-bold font-serif text-slate-800">Grounding Viz</h3>
+                <div class="flex bg-slate-100 p-1 rounded-lg">
+                  <button id="btn-mode-ai" onclick="setVizMode('ai')"
+                    class="px-4 py-2 text-sm font-medium rounded-md transition-all bg-white text-blue-600 shadow-sm">
+                    AI / LLM
+                  </button>
+                  <button id="btn-mode-human" onclick="setVizMode('human')"
+                    class="px-4 py-2 text-sm font-medium rounded-md transition-all text-slate-500 hover:text-slate-700">
+                    Human
+                  </button>
+                </div>
+              </div>
+
+              <div class="relative h-64 flex items-center justify-center">
+
+                <!-- AI MODE -->
+                <div id="viz-ai" class="flex items-center gap-8 duration-500">
+                  <div class="flex flex-col items-center gap-2 p-4 border border-blue-100 bg-blue-50 rounded-lg">
+                    <i data-lucide="database" class="w-8 h-8 text-blue-500"></i>
+                    <span class="text-xs font-mono text-blue-800">Dataset</span>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <i data-lucide="arrow-right" class="text-slate-300"></i>
+                    <span class="text-[10px] text-slate-400 text-center">Stats</span>
+                  </div>
+                  <div
+                    class="relative w-32 h-32 bg-slate-50 rounded-full border-2 border-dashed border-blue-300 flex items-center justify-center">
+                    <div class="text-center">
+                      <div class="text-xs font-mono text-slate-500">"01011"</div>
+                      <div class="text-sm font-bold text-blue-600">Token</div>
+                      <div class="text-xs font-mono text-slate-500">"Apple"</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <i data-lucide="arrow-right" class="text-slate-300"></i>
+                  </div>
+                  <div class="p-4 border border-slate-200 rounded-lg bg-white shadow-sm">
+                    <span class="font-serif italic text-slate-600">"Apple"</span>
+                    <div class="text-[10px] text-red-500 mt-1 font-medium">Ungrounded</div>
+                  </div>
+                </div>
+
+                <!-- HUMAN MODE -->
+                <div id="viz-human" class="flex items-center gap-8 duration-500 hidden">
+                  <div class="flex flex-col items-center gap-2 p-4 border border-orange-100 bg-orange-50 rounded-lg">
+                    <i data-lucide="apple" class="w-8 h-8 text-red-500"></i>
+                    <span class="text-xs font-sans text-orange-800">Sensory</span>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <i data-lucide="arrow-right" class="text-slate-300"></i>
+                    <span class="text-[10px] text-slate-400 text-center">Perception</span>
+                  </div>
+                  <div
+                    class="relative w-32 h-32 bg-slate-50 rounded-full border-2 border-orange-300 flex items-center justify-center shadow-inner">
+                    <i data-lucide="brain" class="w-16 h-16 text-slate-700"></i>
+                    <div
+                      class="absolute -bottom-2 bg-orange-100 text-orange-800 text-[10px] px-2 py-1 rounded-full font-bold">
+                      Embodied
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <i data-lucide="arrow-right" class="text-slate-300"></i>
+                  </div>
+                  <div class="p-4 border border-slate-200 rounded-lg bg-white shadow-sm">
+                    <span class="font-serif italic text-slate-600">"Apple"</span>
+                    <div class="text-[10px] text-green-600 mt-1 font-medium">Grounded</div>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="mt-6 bg-slate-50 p-4 rounded-lg text-sm text-slate-600 leading-relaxed">
+                <p id="desc-ai"><strong>Agency without Intelligence:</strong> LLMs manipulate symbols based on
+                  statistical probability without understanding the object the symbol refers to.</p>
+                <p id="desc-human" class="hidden"><strong>Grounded Cognition:</strong> Humans map linguistic forms to
+                  conceptual, real-world meanings through sensorimotor systems.</p>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Neuroscience (Dark Mode) -->
+      <section id="neuroscience" class="py-24 bg-slate-900 text-slate-100 relative z-10 overflow-hidden">
+        <div class="max-w-6xl mx-auto px-6 reveal">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div class="lg:col-span-5">
+              <div class="flex items-center gap-4 mb-8">
+                <span class="text-6xl font-serif text-slate-700">03</span>
+                <h2 class="text-3xl font-serif font-bold text-white">Inside the Brain</h2>
+              </div>
+              <p class="text-slate-300 leading-relaxed mb-8">
+                EEG-based inner-speech decoding reveals that silent rehearsal is biologically instantiated. The
+                <strong>dual-stream prediction model</strong> suggests that <span
+                  class="term border-b border-dotted border-blue-500 cursor-help hover:text-blue-400 decoration-blue-500/50"
+                  data-key="efference-copy">efference copies</span> generated during inner
+                speech are transmitted to auditory cortex regions.
+              </p>
+
+              <div class="space-y-6">
+                <div
+                  class="bg-slate-800/50 p-6 rounded-lg border border-slate-700 hover:border-blue-500 transition-colors cursor-default group">
+                  <div class="flex items-center gap-4 mb-2">
+                    <div class="p-2 bg-blue-500/20 rounded-lg text-blue-400 group-hover:text-blue-300">
+                      <i data-lucide="brain" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-bold text-lg">Social Learning Network</h4>
+                  </div>
+                  <p class="text-sm text-slate-400">
+                  <p class="text-sm text-slate-400">
+                    Social learning recruits regions associated with multimodal integration:
+                    <span
+                      class="term border-b border-dotted border-blue-500 cursor-help hover:text-blue-400 decoration-blue-500/50"
+                      data-key="sts">STS</span>,
+                    <span
+                      class="term border-b border-dotted border-blue-500 cursor-help hover:text-blue-400 decoration-blue-500/50"
+                      data-key="pmtg">pMTG</span>,
+                    <span
+                      class="term border-b border-dotted border-blue-500 cursor-help hover:text-blue-400 decoration-blue-500/50"
+                      data-key="ipl">IPL</span>, and
+                    <span
+                      class="term border-b border-dotted border-blue-500 cursor-help hover:text-blue-400 decoration-blue-500/50"
+                      data-key="tpj">TPJ</span>.
+                    These activations support deep-elaborative encoding.
+                  </p>
+                  </p>
+                </div>
+
+                <div
+                  class="bg-slate-800/50 p-6 rounded-lg border border-slate-700 hover:border-orange-500 transition-colors cursor-default group">
+                  <div class="flex items-center gap-4 mb-2">
+                    <div class="p-2 bg-orange-500/20 rounded-lg text-orange-400 group-hover:text-orange-300">
+                      <i data-lucide="sparkles" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-bold text-lg">Successful Learners</h4>
+                  </div>
+                  <p class="text-sm text-slate-400">
+                    High aptitude learners exhibit more coherent and <span
+                      class="term border-b border-dotted border-orange-500 cursor-help hover:text-orange-400 decoration-orange-500/50"
+                      data-key="multi-path">integrated multi-path networks</span> connecting
+                    <span
+                      class="term border-b border-dotted border-orange-500 cursor-help hover:text-orange-400 decoration-orange-500/50"
+                      data-key="ifg">IFG</span>,
+                    <span
+                      class="term border-b border-dotted border-orange-500 cursor-help hover:text-orange-400 decoration-orange-500/50"
+                      data-key="mfg">MFG</span>,
+                    and <span
+                      class="term border-b border-dotted border-orange-500 cursor-help hover:text-orange-400 decoration-orange-500/50"
+                      data-key="stg">STG</span> even before training begins.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 flex flex-col justify-center gap-8">
+
+              <!-- Fig 2: Dual Stream Model -->
+              <div
+                class="bg-slate-800/50 p-6 rounded-xl border border-white/5 shadow-lg relative overflow-hidden group hover:border-blue-500/30 transition-colors">
+                <h4 class="text-white font-serif mb-6 text-center text-lg">Dual-Stream Prediction Model</h4>
+
+                <div class="flex items-center justify-between text-xs relative z-10 px-2">
+                  <!-- Step 1 -->
+                  <div class="flex flex-col items-center gap-2">
+                    <div
+                      class="w-16 h-16 rounded-full border border-slate-500 flex items-center justify-center bg-slate-700/50">
+                      <i data-lucide="mic" class="w-6 h-6 text-slate-300"></i>
+                    </div>
+                    <span class="text-slate-400">Inner Speech</span>
+                  </div>
+
+                  <!-- Arrow -->
+                  <div class="flex-1 h-px bg-slate-600 relative mx-2">
+                    <i data-lucide="chevron-right" class="absolute -right-1.5 -top-1.5 w-3 h-3 text-slate-600"></i>
+                  </div>
+
+                  <!-- Step 2 -->
+                  <div class="flex flex-col items-center gap-2">
+                    <div
+                      class="w-16 h-16 rounded-full border border-blue-500 flex items-center justify-center bg-blue-900/20 shadow-[0_0_15px_rgba(59,130,246,0.2)]">
+                      <i data-lucide="cpu" class="w-6 h-6 text-blue-400"></i>
+                    </div>
+                    <span class="term text-blue-400 font-bold cursor-help border-b border-dotted border-blue-500"
+                      data-key="motor-plan">Motor Plan</span>
+                  </div>
+
+                  <!-- Efference Copy Path (Curved) -->
+                  <svg
+                    class="absolute top-8 left-1/2 w-full h-12 -translate-x-1/2 pointer-events-none overflow-visible">
+                    <path d="M 0 0 Q 50 -30 100 0" fill="none" stroke="#6366f1" stroke-width="1.5"
+                      stroke-dasharray="4 2" class="opacity-60">
+                      <animate attributeName="stroke-dashoffset" from="100" to="0" dur="2s" repeatCount="indefinite" />
+                    </path>
+                    <text x="50%" y="-15" text-anchor="middle" fill="#818cf8" font-size="10" font-family="monospace"
+                      class="term cursor-help" data-key="efference-copy" style="pointer-events: all;">Efference
+                      Copy</text>
+                  </svg>
+
+                  <!-- Arrow -->
+                  <div class="flex-1 h-px bg-slate-600 relative mx-2">
+                    <i data-lucide="chevron-right" class="absolute -right-1.5 -top-1.5 w-3 h-3 text-slate-600"></i>
+                  </div>
+
+                  <!-- Step 3 -->
+                  <div class="flex flex-col items-center gap-2">
+                    <div
+                      class="w-16 h-16 rounded-full border border-indigo-500 flex items-center justify-center bg-indigo-900/20 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
+                      <i data-lucide="ear" class="w-6 h-6 text-indigo-400"></i>
+                    </div>
+                    <span class="term text-indigo-400 font-bold cursor-help border-b border-dotted border-indigo-500"
+                      data-key="auditory-pred">Auditory Pred.</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Fig 4: Network Topology -->
+              <div
+                class="bg-slate-800/50 p-6 rounded-xl border border-white/5 shadow-lg relative overflow-hidden group hover:border-green-500/30 transition-colors">
+                <h4 class="text-white font-serif mb-6 text-center text-lg">Network Topology</h4>
+
+                <div class="grid grid-cols-2 gap-8">
+                  <!-- Novice -->
+                  <div class="flex flex-col items-center gap-3">
+                    <div class="relative w-32 h-32">
+                      <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg">
+                        <!-- Brain Outline -->
+                        <path
+                          d="M50 15 C 25 15 10 35 10 55 C 10 75 30 85 50 85 C 70 85 90 75 90 55 C 90 35 75 15 50 15 Z"
+                          fill="#1e293b" stroke="#475569" stroke-width="1" />
+
+                        <!-- Scattered Nodes -->
+                        <circle cx="35" cy="45" r="3" fill="#94a3b8" />
+                        <circle cx="65" cy="45" r="3" fill="#94a3b8" />
+                        <circle cx="50" cy="70" r="3" fill="#94a3b8" />
+
+                        <!-- Weak Connection -->
+                        <line x1="35" y1="45" x2="50" y2="70" stroke="#475569" stroke-width="0.5"
+                          stroke-dasharray="2 2" />
+                      </svg>
+                      <div class="absolute inset-0 bg-slate-900/20"></div>
+                    </div>
+                    <span class="text-xs text-slate-400 uppercase tracking-widest">Novice</span>
+                  </div>
+
+                  <!-- Expert -->
+                  <div class="flex flex-col items-center gap-3">
+                    <div class="relative w-32 h-32">
+                      <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_0_15px_rgba(34,197,94,0.3)]">
+                        <!-- Brain Outline -->
+                        <path
+                          d="M50 15 C 25 15 10 35 10 55 C 10 75 30 85 50 85 C 70 85 90 75 90 55 C 90 35 75 15 50 15 Z"
+                          fill="#1e293b" stroke="#22c55e" stroke-width="1.5" />
+
+                        <!-- Integrated Nodes -->
+                        <g class="animate-pulse">
+                          <circle cx="35" cy="45" r="4" fill="#4ade80" />
+                          <circle cx="65" cy="45" r="4" fill="#4ade80" />
+                          <circle cx="50" cy="70" r="4" fill="#4ade80" />
+                          <circle cx="50" cy="35" r="4" fill="#4ade80" />
+                        </g>
+
+                        <!-- Strong Connections -->
+                        <path d="M35 45 L65 45 L50 70 L35 45" fill="none" stroke="#22c55e" stroke-width="1.5"
+                          stroke-opacity="0.6" />
+                        <line x1="50" y1="35" x2="35" y2="45" stroke="#22c55e" stroke-width="1.5"
+                          stroke-opacity="0.6" />
+                        <line x1="50" y1="35" x2="65" y2="45" stroke="#22c55e" stroke-width="1.5"
+                          stroke-opacity="0.6" />
+                      </svg>
+                    </div>
+                    <span class="text-xs text-green-400 font-bold uppercase tracking-widest">Expert</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Pedagogy -->
+      <section id="pedagogy" class="py-24 bg-white relative z-10">
+        <div class="max-w-5xl mx-auto px-6 reveal">
+          <div class="text-center mb-16">
+            <h2 class="text-4xl font-serif font-bold text-slate-900 mb-4">Implications for Pedagogy</h2>
+            <div class="w-24 h-1 bg-indigo-500 mx-auto rounded-full"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div
+              class="p-8 bg-slate-50 rounded-xl hover:-translate-y-2 transition-transform duration-300 shadow-sm hover:shadow-md">
+              <i data-lucide="users" class="w-10 h-10 text-indigo-600 mb-6"></i>
+              <h3 class="text-xl font-bold mb-3 text-slate-800">Social Learning</h3>
+              <p class="text-slate-600 text-sm leading-relaxed">
+                Instruction must prioritize semantic and pragmatic grounding. Role-play and storytelling promote deep
+                encoding better than rote translation.
+              </p>
+            </div>
+
+            <div
+              class="p-8 bg-slate-50 rounded-xl hover:-translate-y-2 transition-transform duration-300 shadow-sm hover:shadow-md">
+              <i data-lucide="lightbulb" class="w-10 h-10 text-indigo-600 mb-6"></i>
+              <h3 class="text-xl font-bold mb-3 text-slate-800">Embodied Practice</h3>
+              <p class="text-slate-600 text-sm leading-relaxed">
+                Silent rehearsal, visualization, and gesture-supported learning strengthen the form-meaning link through
+                sensorimotor pathways.
+              </p>
+            </div>
+
+            <div
+              class="p-8 bg-slate-50 rounded-xl hover:-translate-y-2 transition-transform duration-300 shadow-sm hover:shadow-md">
+              <i data-lucide="book-open" class="w-10 h-10 text-indigo-600 mb-6"></i>
+              <h3 class="text-xl font-bold mb-3 text-slate-800">Personalized AI</h3>
+              <p class="text-slate-600 text-sm leading-relaxed">
+                Neural diagnostics allow for tailored instruction. AI tools can support learners' "Ideal L2 Self" if
+                used to enhance, not replace, cognitive effort.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- References -->
+      <section class="py-16 bg-slate-50 border-t border-slate-200 reveal">
+        <div class="max-w-4xl mx-auto px-6">
+          <div class="flex items-center gap-3 mb-8">
+            <i data-lucide="book-mark" class="w-5 h-5 text-indigo-400"></i>
+            <h3 class="text-sm font-bold uppercase tracking-widest text-slate-400">References</h3>
+          </div>
+          <ul class="space-y-4 text-xs font-mono text-slate-500 leading-relaxed">
+            <li class="pl-4 border-l-2 border-slate-200 hover:border-indigo-400 transition-colors">
+              <span class="font-bold text-slate-700">[1]</span> Abdulghani, M. M., Walters, W. L., & Abed, K. H. (2023).
+              Imagined Speech Classification Using EEG and Deep Learning. <span class="italic">Bioengineering</span>,
+              10(6), 649.
+            </li>
+            <li class="pl-4 border-l-2 border-slate-200 hover:border-indigo-400 transition-colors">
+              <span class="font-bold text-slate-700">[2]</span> Barsalou, L. W. (2008). Grounded cognition. <span
+                class="italic">Annual Review of Psychology</span>, 59, 617-645.
+            </li>
+            <li class="pl-4 border-l-2 border-slate-200 hover:border-indigo-400 transition-colors">
+              <span class="font-bold text-slate-700">[3]</span> Bender, E. M., & Koller, A. (2020). Climbing towards
+              NLU: On Meaning, Form, and Understanding in the Age of Data. <span class="italic">Proceedings of the 58th
+                Annual Meeting of the Association for Computational Linguistics</span>, 5185-5198.
+            </li>
+            <li class="pl-4 border-l-2 border-slate-200 hover:border-indigo-400 transition-colors">
+              <span class="font-bold text-slate-700">[4]</span> Dörnyei, Z. (2005). <span class="italic">The Psychology
+                of the Language Learner: Individual Differences in Second Language Acquisition.</span> Lawrence Erlbaum
+              Associates.
+            </li>
+            <li class="pl-4 border-l-2 border-slate-200 hover:border-indigo-400 transition-colors">
+              <span class="font-bold text-slate-700">[5]</span> Ellis, N. C. (2008). The dynamics of second language
+              emergence: Cycles of language use, language change, and language acquisition. <span class="italic">Modern
+                Language Journal</span>, 92(2), 232-249.
+            </li>
+            <li class="pl-4 border-l-2 border-slate-200 hover:border-indigo-400 transition-colors">
+              <span class="font-bold text-slate-700">[6]</span> Floridi, L. (2023). AI as Agency Without Intelligence:
+              on ChatGPT, Large Language Models, and Other Generative Models. <span class="italic">Philosophy &
+                Technology</span>, 36, 15.
+            </li>
+            <li class="pl-4 border-l-2 border-slate-200 hover:border-indigo-400 transition-colors">
+              <span class="font-bold text-slate-700">[7]</span> Glenberg, A. M., et al. (2008). The grounding of
+              language in action and perception. <span class="italic">Cambridge Handbook of Situated Cognition</span>,
+              12-28.
+            </li>
+            <li class="pl-4 border-l-2 border-slate-200 hover:border-indigo-400 transition-colors">
+              <span class="font-bold text-slate-700">[8]</span> Jeong, H., Li, P., Suzuki, W., Sugiura, M., & Kawashima,
+              R. (2021). Neural mechanisms of language learning from social contexts. <span class="italic">Brain and
+                Language</span>, 212, 104874.
+            </li>
+            <li class="pl-4 border-l-2 border-slate-200 hover:border-indigo-400 transition-colors">
+              <span class="font-bold text-slate-700">[9]</span> Yang, J., Gates, K. M., Molenaar, P., & Li, P. (2015).
+              Neural changes underlying successful second language word learning: An fMRI study. <span
+                class="italic">Journal of Neurolinguistics</span>, 33, 29-49.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col items-center gap-4">
+          <div class="w-12 h-1 bg-indigo-500 rounded-full mb-2"></div>
+          <p class="text-sm font-mono tracking-widest uppercase text-slate-500">Joonas Luukkonen • 2025</p>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Visualization Logic (Vanilla JS) -->
+  <script>
+    function setVizMode(mode) {
+      const btnAi = document.getElementById('btn-mode-ai');
+      const btnHuman = document.getElementById('btn-mode-human');
+      const vizAi = document.getElementById('viz-ai');
+      const vizHuman = document.getElementById('viz-human');
+      const descAi = document.getElementById('desc-ai');
+      const descHuman = document.getElementById('desc-human');
+
+      if (mode === 'ai') {
+        btnAi.className = "px-4 py-2 text-sm font-medium rounded-md transition-all bg-white text-blue-600 shadow-sm";
+        btnHuman.className = "px-4 py-2 text-sm font-medium rounded-md transition-all text-slate-500 hover:text-slate-700";
+
+        vizAi.classList.remove('hidden');
+        vizHuman.classList.add('hidden');
+
+        descAi.classList.remove('hidden');
+        descHuman.classList.add('hidden');
+      } else {
+        btnHuman.className = "px-4 py-2 text-sm font-medium rounded-md transition-all bg-white text-orange-600 shadow-sm";
+        btnAi.className = "px-4 py-2 text-sm font-medium rounded-md transition-all text-slate-500 hover:text-slate-700";
+
+        vizHuman.classList.remove('hidden');
+        vizAi.classList.add('hidden');
+
+        descHuman.classList.remove('hidden');
+        descAi.classList.add('hidden');
+      }
+    }
+  </script>
+
+  <!-- Scripts -->
+  <script type="module">
+    // Intersection Observer for Animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    import * as THREE from 'https://esm.sh/three@0.160.0';
+    import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+    // --- Scene Setup ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(-5, 0, 10); // Shift camera left so content appears right
+
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // --- Lights ---
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    scene.add(ambientLight);
+
+    const pointLight = new THREE.PointLight(0x4f46e5, 2, 20);
+    pointLight.position.set(5, 5, 5);
+    scene.add(pointLight);
+
+    // --- Brain Model Loading ---
+    let brainGroup = new THREE.Group();
+    scene.add(brainGroup);
+
+    const loader = new GLTFLoader();
+
+    // Load directly from file (Standard Production Method)
+    loader.load('../../assets/models/brain.glb', (gltf) => {
+      const model = gltf.scene;
+
+      // Process the model to create a "digital/neural" look
+      model.traverse((child) => {
+        if (child.isMesh) {
+          // 1. Create a Points version (Neurons)
+          const geometry = child.geometry.clone();
+          const pointsMaterial = new THREE.PointsMaterial({
+            color: 0x4f46e5, // Indigo
+            size: 0.02,
+            transparent: true,
+            opacity: 0.8,
+            sizeAttenuation: true
+          });
+          const points = new THREE.Points(geometry, pointsMaterial);
+          brainGroup.add(points);
+
+          // 2. Create a Wireframe version (Structure)
+          const wireframeMaterial = new THREE.MeshBasicMaterial({
+            color: 0x6366f1,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.05
+          });
+          const wireframe = new THREE.Mesh(geometry, wireframeMaterial);
+          brainGroup.add(wireframe);
+        }
+      });
+
+      // Center and scale
+      const box = new THREE.Box3().setFromObject(brainGroup);
+      const center = box.getCenter(new THREE.Vector3());
+      brainGroup.position.sub(center); // Center pivot
+
+      // Scale appropriately
+      // We want it to be roughly size 6-7 units to fill the right side
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const scale = 5.5 / maxDim;
+      brainGroup.scale.set(scale, scale, scale);
+
+      // Initial Tilt
+      brainGroup.rotation.x = 0.2;
+      brainGroup.rotation.z = 0.1;
+
+    }, undefined, (error) => {
+      console.error('An error occurred loading the brain model:', error);
+      // Fallback or error handling if needed
+    });
+
+    // --- Resize Handler ---
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // --- Animation Loop ---
+    let time = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      time += 0.002;
+
+      if (brainGroup) {
+        // Gentle rotation
+        brainGroup.rotation.y -= 0.002;
+
+        // Floating effect
+        brainGroup.position.y = Math.sin(time) * 0.2;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // --- Tooltip Logic ---
+    const tooltipData = {
+      "efference-copy": {
+        title: "Efference Copy",
+        text: "A 'preview' signal sent by your brain. Before you speak, your motor cortex sends a copy of the plan to your auditory cortex so your brain knows what to expect, effectively distinguishing your own voice from outside noise."
+      },
+      "motor-plan": {
+        title: "Motor Plan (Broca's Area)",
+        text: "The blueprint for speech. This area organizes the sequence of muscle movements (mouth, tongue, jaw) needed to form words before you even say them."
+      },
+      "auditory-pred": {
+        title: "Auditory Prediction",
+        text: "The brain's expectation of sound. Your auditory cortex uses the 'Efference Copy' to predict what a word should sound like. If it matches, comprehension is faster."
+      },
+      "sts": {
+        title: "STS (Superior Temporal Sulcus)",
+        text: "The 'Multimodal Hub.' This region combines what you see (gestures, faces) with what you hear (speech) to create a richer memory of the word."
+      },
+      "tpj": {
+        title: "TPJ (Temporo-Parietal Junction)",
+        text: "The 'Social Radar.' This area is crucial for 'Theory of Mind'—understanding that other people have intentions, thoughts, and perspectives different from your own."
+      },
+      "pmtg": {
+        title: "pMTG (Posterior Middle Temporal Gyrus)",
+        text: "The 'Meaning Connector.' It acts as a bridge between the sound of a word and its concept, playing a key role in semantic memory."
+      },
+      "ipl": {
+        title: "IPL (Inferior Parietal Lobule)",
+        text: "The 'Mental Scratchpad.' This area supports working memory, allowing you to hold onto new information (like a foreign word) long enough to process it."
+      },
+      "ifg": {
+        title: "IFG (Inferior Frontal Gyrus)",
+        text: "Often synonymous with Broca’s Area. In language learning, it drives the internal rehearsal and grammatical processing needed to master new sentence structures."
+      },
+      "mfg": {
+        title: "MFG (Middle Frontal Gyrus)",
+        text: "The 'Executive Manager.' It handles complex cognitive tasks, focusing attention and switching between languages or rules during learning."
+      },
+      "stg": {
+        title: "STG (Superior Temporal Gyrus)",
+        text: "The 'Sound Processor.' This region contains the auditory cortex and is the first stop for processing the raw frequencies and phonemes of spoken language."
+      },
+      "multi-path": {
+        title: "Integrated Multi-Path Networks",
+        text: "Neural Efficiency. Think of this as a brain with 'high-speed internet' cables connecting different regions, allowing information to travel faster and with less effort."
+      }
+    };
+
+    // Create Tooltip Element
+    const tooltip = document.createElement('div');
+    tooltip.className = 'fixed z-50 hidden max-w-xs bg-slate-900/90 backdrop-blur-md border border-slate-700 text-slate-200 p-4 rounded-xl shadow-2xl pointer-events-none transition-opacity duration-200';
+    tooltip.style.opacity = '0';
+    document.body.appendChild(tooltip);
+
+    function showTooltip(e, key) {
+      const data = tooltipData[key];
+      if (!data) return;
+
+      tooltip.innerHTML = `<h5 class="font-serif font-bold text-white mb-1">${data.title}</h5><p class="text-xs leading-relaxed text-slate-300">${data.text}</p>`;
+      tooltip.classList.remove('hidden');
+      // Small delay to allow layout
+      requestAnimationFrame(() => tooltip.style.opacity = '1');
+      moveTooltip(e);
+    }
+
+    function hideTooltip() {
+      tooltip.style.opacity = '0';
+      setTimeout(() => tooltip.classList.add('hidden'), 200);
+    }
+
+    function moveTooltip(e) {
+      const x = e.clientX;
+      const y = e.clientY;
+
+      // Offset
+      let left = x + 15;
+      let top = y + 15;
+
+      // Boundary check (right edge)
+      if (left + 250 > window.innerWidth) {
+        left = x - 265;
+      }
+
+      // Boundary check (bottom edge)
+      if (top + 100 > window.innerHeight) {
+        top = y - 110;
+      }
+
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    // Attach listeners
+    document.querySelectorAll('.term').forEach(el => {
+      // Desktop Hover
+      el.addEventListener('mouseenter', (e) => showTooltip(e, el.dataset.key));
+      el.addEventListener('mousemove', moveTooltip);
+      el.addEventListener('mouseleave', hideTooltip);
+
+      // Mobile / Click
+      el.addEventListener('click', (e) => {
+        e.stopPropagation(); // Prevent document click from closing it immediately
+        showTooltip(e, el.dataset.key);
+      });
+    });
+
+    // Close on click outside (Mobile/Tablet)
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.term') && !e.target.closest('.tooltip')) {
+        hideTooltip();
+      }
+    });
+
+    // Close on scroll (Mobile UX preference to clear view)
+    window.addEventListener('scroll', () => {
+      if (tooltip.style.opacity === '1') hideTooltip();
+    }, { passive: false });
+
+    // --- Scroll Progress ---
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.body.scrollHeight - window.innerHeight;
+      const scrollPercent = (scrollTop / docHeight) * 100;
+      document.getElementById('scroll-progress').style.width = scrollPercent + '%';
+    });
+  </script>
+</body>
+
+</html>

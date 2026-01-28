@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hub & Spoke Architecture | Joonas Luukkonen</title>
+    <meta name="description"
+        content="An architectural manifesto for a game engine in transition. A meditation on constraints, orchestration, and the art of building software that scales." />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Reflections on the Hub-and-Spoke" />
+    <meta property="og:description" content="An architectural manifesto for a game engine in transition." />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'paper': '#FAF9F6',
+                        'paper-warm': '#F5F3EE',
+                        'ink': '#1C1917',
+                        'ink-light': '#44403C',
+                        'ink-muted': '#78716C',
+                        'accent-gold': '#B8860B',
+                        'accent-blue': '#2563EB',
+                        'accent-indigo': '#4F46E5',
+                        'code-bg': '#1E1E1E',
+                        'hub-gold': '#D4A855',
+                        'spoke-blue': '#60A5FA',
+                    },
+                    fontFamily: {
+                        'serif': ['Cormorant Garamond', 'Georgia', 'serif'],
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace'],
+                    },
+                    fontSize: {
+                        'display': ['4.5rem', { lineHeight: '1.1', letterSpacing: '-0.02em' }],
+                        'headline': ['2.5rem', { lineHeight: '1.2', letterSpacing: '-0.01em' }],
+                        'subhead': ['1.5rem', { lineHeight: '1.4' }],
+                        'body': ['1.125rem', { lineHeight: '1.8' }],
+                        'caption': ['0.875rem', { lineHeight: '1.6' }],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Light Mode Base */
+        body {
+            background-color: #FAF9F6;
+            color: #1C1917;
+        }
+
+        /* Elegant Drop Cap */
+        .drop-cap::first-letter {
+            float: left;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 4.5rem;
+            line-height: 0.8;
+            padding-right: 0.75rem;
+            padding-top: 0.25rem;
+            color: #B8860B;
+            font-weight: 600;
+        }
+
+        /* Code Block Styling */
+        .code-block {
+            background: linear-gradient(135deg, #1E1E1E 0%, #2D2D2D 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 1.5rem;
+            overflow-x: auto;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        .code-block .code-header {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.75rem 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: #9CA3AF;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Syntax Highlighting */
+        .token-keyword {
+            color: #C586C0;
+        }
+
+        .token-string {
+            color: #CE9178;
+        }
+
+        .token-comment {
+            color: #6A9955;
+            font-style: italic;
+        }
+
+        .token-function {
+            color: #DCDCAA;
+        }
+
+        .token-class {
+            color: #4EC9B0;
+        }
+
+        .token-number {
+            color: #B5CEA8;
+        }
+
+        .token-property {
+            color: #9CDCFE;
+        }
+
+        /* Pull Quote */
+        .pull-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            font-style: italic;
+            color: #B8860B;
+            border-left: 4px solid #B8860B;
+            padding-left: 2rem;
+            margin: 3rem 0;
+            line-height: 1.4;
+        }
+
+        /* Section Divider */
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin: 4rem 0;
+            color: #78716C;
+        }
+
+        .section-divider::before,
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #D6D3D1, transparent);
+        }
+
+        /* Smooth Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Table Styling */
+        .elegant-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.9rem;
+        }
+
+        .elegant-table th {
+            background: #F5F3EE;
+            font-weight: 600;
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 2px solid #D6D3D1;
+        }
+
+        .elegant-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #E7E5E4;
+            vertical-align: top;
+        }
+
+        .elegant-table tr:hover td {
+            background: #FAFAF9;
+        }
+
+        /* Interactive Hub Visual */
+        #hub-visual-container {
+            width: 100%;
+            height: 400px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1C1917 0%, #292524 100%);
+            position: relative;
+        }
+
+        /* Animated Gradient Border */
+        .gradient-border {
+            position: relative;
+            background: linear-gradient(135deg, #FAF9F6 0%, #F5F3EE 100%);
+            border-radius: 16px;
+        }
+
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(135deg, #B8860B, #D4A855, #60A5FA, #4F46E5);
+            border-radius: 18px;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* Sticky Progress */
+        #reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(to right, #B8860B, #D4A855);
+            z-index: 9999;
+            transition: width 0.1s ease;
+        }
+
+        /* Law Card */
+        .law-card {
+            background: #FFFFFF;
+            border: 1px solid #E7E5E4;
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .law-card:hover {
+            border-color: #B8860B;
+            box-shadow: 0 8px 24px rgba(184, 134, 11, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .law-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #B8860B;
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            display: inline-block;
+            margin-bottom: 0.75rem;
+        }
+
+        /* Diagram Box */
+        .diagram-box {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            background: #F5F3EE;
+            border: 1px solid #D6D3D1;
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            white-space: pre;
+            line-height: 1.5;
+        }
+
+        /* Footnote */
+        .footnote {
+            font-size: 0.85rem;
+            color: #78716C;
+            border-top: 1px solid #E7E5E4;
+            padding-top: 1rem;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-accent-gold/20 selection:text-ink">
+
+    <!-- Reading Progress Bar -->
+    <div id="reading-progress"></div>
+
+    <!-- Sticky Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-paper/80 backdrop-blur-md border-b border-stone-200/50">
+        <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="../../game-dev.html"
+                class="font-sans text-sm font-medium text-ink-muted hover:text-accent-gold transition-colors flex items-center gap-2">
+                <span>←</span>
+                <span>Game Dev</span>
+            </a>
+            <div class="font-mono text-xs text-ink-muted tracking-wider uppercase">
+                Architecture Essay
+            </div>
+            <a href="../../index.html"
+                class="font-sans text-sm font-medium text-ink-muted hover:text-accent-gold transition-colors">
+                Home
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative min-h-[70vh] flex items-center justify-center pt-24 pb-16 px-6 overflow-hidden">
+        <!-- 3D Hub Visual Background -->
+        <div id="hero-canvas-container" class="absolute inset-0 opacity-30"></div>
+
+        <div class="relative z-10 max-w-4xl mx-auto text-center reveal">
+            <p class="font-mono text-xs tracking-[0.3em] uppercase text-accent-gold mb-6">
+                System Override • Architecture Manifesto
+            </p>
+            <h1 class="font-serif text-display text-ink mb-8 leading-tight">
+                Reflections on the<br>
+                <span class="italic text-accent-gold">Hub-and-Spoke</span>
+            </h1>
+            <p class="font-serif text-subhead text-ink-light max-w-2xl mx-auto mb-12">
+                A Vision for System Override — An architectural manifesto for a game engine in transition.
+            </p>
+
+            <div class="flex items-center justify-center gap-8 text-caption text-ink-muted font-sans">
+                <div>
+                    <span class="font-medium text-ink">Lead Architect</span>
+                </div>
+                <span class="text-stone-300">|</span>
+                <div>
+                    <span>December 2025</span>
+                </div>
+                <span class="text-stone-300">|</span>
+                <div>
+                    <span>15 min read</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Interactive Hub & Spoke Visualization -->
+    <section class="py-16 px-6">
+        <div class="max-w-5xl mx-auto reveal">
+            <div id="hub-visual-container">
+                <canvas id="hub-canvas"></canvas>
+            </div>
+            <p class="text-center text-caption text-ink-muted mt-4 font-sans">
+                Interactive visualization: Hover to explore the system architecture
+            </p>
+        </div>
+    </section>
+
+    <!-- Article Content -->
+    <article class="max-w-3xl mx-auto px-6 pb-24">
+
+        <!-- Prologue -->
+        <section class="reveal">
+            <div class="section-divider">
+                <span class="font-serif italic text-ink-muted">Prologue</span>
+            </div>
+
+            <h2 class="font-serif text-headline text-ink mb-8">The Art of Constraint</h2>
+
+            <p class="font-serif text-body text-ink-light mb-6 drop-cap">
+                There is a peculiar beauty in constraint. When we declared that <code
+                    class="font-mono text-sm bg-stone-100 px-2 py-0.5 rounded">GameEngine.js</code> would be
+                "dumb"—limited to 600 lines, stripped of all game logic, reduced to the role of a mere conductor—we were
+                not imposing limitation. We were engineering freedom.
+            </p>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                This essay is a meditation on that freedom: what it has bought us, what it will cost us, and why the
+                Hub-and-Spoke architecture is not merely a technical decision, but a <em>philosophical stance</em> on
+                how complex software should evolve—particularly when the contributors include both human and non-human
+                agents, and the laws must be enforced mechanically, not culturally.
+            </p>
+        </section>
+
+        <!-- Part I -->
+        <section class="reveal">
+            <div class="section-divider">
+                <span class="font-serif italic text-ink-muted">Part I</span>
+            </div>
+
+            <h2 class="font-serif text-headline text-ink mb-8">The Conductor Philosophy</h2>
+
+            <h3 class="font-serif text-2xl text-ink mb-6 font-medium">Why Dumb is Smart</h3>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                Imagine an orchestra. The conductor does not play the violin. The conductor does not tune the oboe. The
+                conductor stands at the center, beats time, and ensures that seventeen independent musicians produce one
+                coherent symphony.
+            </p>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                Our <code class="font-mono text-sm bg-stone-100 px-2 py-0.5 rounded">GameEngine.js</code> is that
+                conductor. At 474 lines today (comfortably under the 600-line constitutional limit), it imports 25+
+                systems and orchestrates their initialization and update cycles. It knows that systems exist; it doesn't
+                know <em>how</em> they work.
+            </p>
+
+            <div class="code-block my-8">
+                <div class="code-header">JavaScript — GameEngine.init()</div>
+                <pre><code><span class="token-comment">// What it DOES:</span>
+<span class="token-keyword">this</span>.<span class="token-property">world</span> = <span class="token-keyword">new</span> <span class="token-class">WorldSystem</span>();
+<span class="token-keyword">this</span>.<span class="token-property">enemies</span> = <span class="token-keyword">new</span> <span class="token-class">EnemySystem</span>(<span class="token-keyword">this</span>.world, <span class="token-keyword">this</span>.scene, <span class="token-keyword">this</span>.player, <span class="token-keyword">this</span>.fx, <span class="token-keyword">this</span>.loot);
+<span class="token-keyword">this</span>.<span class="token-property">camera</span> = <span class="token-keyword">new</span> <span class="token-class">CameraSystem</span>(<span class="token-keyword">this</span>.scene, <span class="token-keyword">this</span>.player);
+
+<span class="token-comment">// What it DOESN'T do:</span>
+<span class="token-comment">// - Collision math</span>
+<span class="token-comment">// - Pathfinding algorithms</span>
+<span class="token-comment">// - Shader compilation</span>
+<span class="token-comment">// - Stat calculations</span></code></pre>
+            </div>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                This is not laziness. This is <strong>intentional blindness</strong>.
+            </p>
+
+            <h3 class="font-serif text-2xl text-ink mb-6 mt-12 font-medium">The Spaghetti Prophecy</h3>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                Every game engine that survives long enough becomes spaghetti. I have seen it. You add one "temporary"
+                helper function to the main file. Then another. Then someone adds a damage calculation because "it's
+                just easier here." Six months later, your 600-line engine is 4,000 lines, and every bug requires
+                understanding all of them.
+            </p>
+
+            <blockquote class="pull-quote">
+                "Our constitution was written to prevent this future."
+            </blockquote>
+
+            <!-- Core Laws Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-8">
+                <div class="law-card">
+                    <span class="law-number">Law #1</span>
+                    <h4 class="font-sans font-semibold text-ink mb-2">The Conductor Rule</h4>
+                    <p class="font-sans text-sm text-ink-muted">
+                        GameEngine.js may only call <code
+                            class="font-mono text-xs bg-stone-100 px-1.5 py-0.5 rounded">init()</code>, <code
+                            class="font-mono text-xs bg-stone-100 px-1.5 py-0.5 rounded">update()</code>, and route
+                        input. No math. No physics. No rendering logic.
+                    </p>
+                </div>
+                <div class="law-card">
+                    <span class="law-number">Law #4</span>
+                    <h4 class="font-sans font-semibold text-ink mb-2">Permission First</h4>
+                    <p class="font-sans text-sm text-ink-muted">
+                        Before adding ANY code, you must ask: "Which system owns this?" If the answer is unclear, you
+                        must propose a new system or refuse.
+                    </p>
+                </div>
+            </div>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                These are not suggestions. They are <strong>hard stops</strong>. The architecture enforces a kind of
+                humility: the engine admits it doesn't understand the game.
+            </p>
+
+            <h3 class="font-serif text-2xl text-ink mb-6 mt-12 font-medium">The 17-Spoke Reality</h3>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                Today, we have seventeen system files in <code
+                    class="font-mono text-sm bg-stone-100 px-2 py-0.5 rounded">/js/systems/</code>:
+            </p>
+
+            <div class="overflow-x-auto my-8">
+                <table class="elegant-table">
+                    <thead>
+                        <tr>
+                            <th>System</th>
+                            <th>Lines</th>
+                            <th>Responsibility</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="font-mono text-sm">WorldSystem.js</td>
+                            <td class="font-mono text-sm text-accent-gold">422</td>
+                            <td>Grid, tiles, spatial data</td>
+                        </tr>
+                        <tr>
+                            <td class="font-mono text-sm">EnemySystem.js</td>
+                            <td class="font-mono text-sm">355</td>
+                            <td>Enemy AI, states, logical movement</td>
+                        </tr>
+                        <tr>
+                            <td class="font-mono text-sm">UIManager.js</td>
+                            <td class="font-mono text-sm text-accent-gold">450+</td>
+                            <td>HUD, overlays, DOM interaction</td>
+                        </tr>
+                        <tr>
+                            <td class="font-mono text-sm">LootManager.js</td>
+                            <td class="font-mono text-sm">220</td>
+                            <td>Pickups, collectibles</td>
+                        </tr>
+                        <tr>
+                            <td class="font-mono text-sm">CombatPhysics.js</td>
+                            <td class="font-mono text-sm">140</td>
+                            <td>Hit detection, damage routing</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                Several of these are approaching the <strong>500-line "Folder Trigger"</strong> threshold. When <code
+                    class="font-mono text-sm bg-stone-100 px-2 py-0.5 rounded">WorldSystem.js</code> crosses that line,
+                it will be decomposed:
+            </p>
+
+            <div class="diagram-box my-8">js/systems/world/
+                ├── WorldSystem.js (orchestrator, <200 lines) ├── GridLoader.js (file I/O, parsing) ├── GridRenderer.js
+                    (Three.js tile generation) └── SpatialIndex.js (collision grid, lookups)</div>
+
+                    <p class="font-serif text-body text-ink-light mb-6">
+                        This is not technical debt. This is <em>planned evolution</em>.
+                    </p>
+        </section>
+
+        <!-- Part II -->
+        <section class="reveal">
+            <div class="section-divider">
+                <span class="font-serif italic text-ink-muted">Part II</span>
+            </div>
+
+            <h2 class="font-serif text-headline text-ink mb-8">The Hybrid Asset Pipeline</h2>
+
+            <h3 class="font-serif text-2xl text-ink mb-6 font-medium">The Three Lanes</h3>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                We are not building one rendering system. We are building <strong>three</strong>, unified by one
+                interface.
+            </p>
+
+            <div class="gradient-border p-6 my-8">
+                <div class="diagram-box bg-white border-0">
+                    ┌────────────────────────────────────────────────────────────────┐
+                    │ AssetFactory.js │
+                    │ (The Router) │
+                    ├───────────────────┬────────────────────┬───────────────────────┤
+                    │ SDFSubsystem │ GLTFSubsystem │ KitbashSubsystem │
+                    │ (HERO class) │ (ENV class) │ (PROP class) │
+                    │ Raymarched │ Imported .glb │ Primitive Assembly │
+                    └───────────────────┴────────────────────┴───────────────────────┘</div>
+            </div>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                This is an unusual choice. Most engines pick one rendering strategy and commit. We are deliberately
+                mixing:
+            </p>
+
+            <div class="space-y-6 my-8">
+                <div class="flex gap-4">
+                    <div class="w-1 bg-accent-gold rounded-full flex-shrink-0"></div>
+                    <div>
+                        <h4 class="font-sans font-semibold text-ink mb-1">SDF (Signed Distance Fields)</h4>
+                        <p class="font-sans text-sm text-ink-muted">
+                            Pure math in the fragment shader. No mesh data. Used for our "hero" assets—the player,
+                            bosses, data cores. These assets get the premium treatment: smooth edges, animated
+                            distortion, glow effects that emerge from the geometry itself.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <div class="w-1 bg-spoke-blue rounded-full flex-shrink-0"></div>
+                    <div>
+                        <h4 class="font-sans font-semibold text-ink mb-1">GLTF</h4>
+                        <p class="font-sans text-sm text-ink-muted">
+                            Standard 3D models exported from Blender, Meshy, or any AI art tool. Used for environment
+                            pieces—platforms, walls, alien flora. These give us artistic flexibility and let us leverage
+                            external tooling.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <div class="w-1 bg-accent-indigo rounded-full flex-shrink-0"></div>
+                    <div>
+                        <h4 class="font-sans font-semibold text-ink mb-1">Kitbash</h4>
+                        <p class="font-sans text-sm text-ink-muted">
+                            JSON-defined assemblies of primitives. A pillar is cylinder + box. A crate is box + glow
+                            plane. These are fast to iterate and trivial to version control.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="font-serif text-2xl text-ink mb-6 mt-12 font-medium">The Aesthetic Payoff</h3>
+
+            <blockquote class="pull-quote">
+                "The visual signature of a raymarched SDF is unmistakable."
+            </blockquote>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                When the player's drone rotates, its edges remain <em>mathematically perfect</em> at any screen
+                resolution. When a boss unfolds, its geometry can morph continuously without mesh topology constraints.
+                When a Data Core pulses, the glow originates from the signed distance itself—not a post-processing hack.
+            </p>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                These are not subtle differences. They are the difference between "generic indie game" and <strong>"this
+                    studio built something unusual."</strong>
+            </p>
+        </section>
+
+        <!-- Part III -->
+        <section class="reveal">
+            <div class="section-divider">
+                <span class="font-serif italic text-ink-muted">Part III</span>
+            </div>
+
+            <h2 class="font-serif text-headline text-ink mb-8">The Action Pivot</h2>
+
+            <h3 class="font-serif text-2xl text-ink mb-6 font-medium">From Clicker to Zelda</h3>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                Our codebase carries the DNA of an earlier game: an idle/clicker prototype where you accumulated
+                Entropy, deployed passive "Drills," and waited for numbers to increment.
+            </p>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                We are <strong>surgically removing that DNA</strong>.
+            </p>
+
+            <div class="overflow-x-auto my-8">
+                <table class="elegant-table">
+                    <thead>
+                        <tr>
+                            <th>Legacy Pattern</th>
+                            <th>Replacement</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Entropy (high-magnitude currency)</td>
+                            <td class="font-medium text-accent-gold">Bits (picked up from defeated enemies)</td>
+                        </tr>
+                        <tr>
+                            <td>Fragments (upgrade tokens)</td>
+                            <td class="font-medium text-accent-gold">Keys (discrete dungeon keys)</td>
+                        </tr>
+                        <tr>
+                            <td><code class="font-mono text-xs bg-stone-100 px-1 rounded">drill(player)</code> (1.5s
+                                channel)</td>
+                            <td class="font-medium text-red-600">DELETE. Instant proximity collection.</td>
+                        </tr>
+                        <tr>
+                            <td><code class="font-mono text-xs bg-stone-100 px-1 rounded">buyUpgrade(id)</code> (stat
+                                modifiers)</td>
+                            <td class="font-medium text-red-600">DELETE. Progression is item-based.</td>
+                        </tr>
+                        <tr>
+                            <td>Passive "Carrot" spawns</td>
+                            <td class="font-medium text-accent-gold">Enemy drops + chest rewards</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                This is not refactoring for cleanliness. This is a <em>genre transplant</em>.
+            </p>
+
+            <h3 class="font-serif text-2xl text-ink mb-6 mt-12 font-medium">The Ownership Problem</h3>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                Here is where <strong>Law #3 (Transform Ownership)</strong> becomes critical.
+            </p>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                The PlayerDrone owns its mesh transform. The FXSystem wants to apply screen shake when the player is
+                hit. The CombatPhysics system wants to apply knockback. The EnemySystem wants to push the player on
+                collision.
+            </p>
+
+            <p class="font-serif text-body text-ink-light font-medium mb-6">
+                Who moves the player?
+            </p>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                The answer: <strong>only the PlayerDrone moves the PlayerDrone</strong>. Every other system must submit
+                requests:
+            </p>
+
+            <div class="code-block my-8">
+                <div class="code-header">JavaScript — Transform Ownership</div>
+                <pre><code><span class="token-comment">// WRONG (Law #3 violation):</span>
+fxSystem.<span class="token-function">shakeCamera</span>(); 
+player.mesh.position.x += Math.<span class="token-function">random</span>() * <span class="token-number">0.1</span>; <span class="token-comment">// FX mutating player!</span>
+
+<span class="token-comment">// RIGHT:</span>
+player.<span class="token-function">requestKnockback</span>({ 
+    direction: { x: <span class="token-number">-1</span>, y: <span class="token-number">0</span> }, 
+    force: <span class="token-number">0.5</span> 
+});
+<span class="token-comment">// PlayerDrone reads this in its own update() and applies movement.</span></code></pre>
+            </div>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                This indirection feels bureaucratic. It is. But it is the only pattern that scales. When five systems
+                want to influence one transform, you need a single arbiter. <strong>The owner is the arbiter.</strong>
+            </p>
+        </section>
+
+        <!-- Part IV -->
+        <section class="reveal">
+            <div class="section-divider">
+                <span class="font-serif italic text-ink-muted">Part IV</span>
+            </div>
+
+            <h2 class="font-serif text-headline text-ink mb-8">Future-Proofing</h2>
+
+            <h3 class="font-serif text-2xl text-ink mb-6 font-medium">The Spaghetti Immune System</h3>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                Complex AI enemies are coming. The "Logic Grid" biome envisions enemies that adapt their behavior. The
+                <code class="font-mono text-sm bg-stone-100 px-2 py-0.5 rounded">AIBrain.js</code> module already
+                exists, providing a Behavior Tree backbone. But trees become forests.
+            </p>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                Our defenses:
+            </p>
+
+            <ul class="space-y-3 my-8">
+                <li class="flex gap-3">
+                    <span class="text-accent-gold font-bold">•</span>
+                    <span class="font-serif text-body text-ink-light"><strong>The Folder Trigger (Law #2)</strong>: When
+                        EnemySystem.js crosses 500 lines, we decompose.</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="text-accent-gold font-bold">•</span>
+                    <span class="font-serif text-body text-ink-light"><strong>Data-Driven Enemies</strong>: Enemy
+                        definitions live in JSON, not code. Code only provides the execution engine.</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="text-accent-gold font-bold">•</span>
+                    <span class="font-serif text-body text-ink-light"><strong>Event Isolation</strong>: Enemies
+                        communicate via events, not direct calls. Neither system knows about the other.</span>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Epilogue -->
+        <section class="reveal">
+            <div class="section-divider">
+                <span class="font-serif italic text-ink-muted">Epilogue</span>
+            </div>
+
+            <h2 class="font-serif text-headline text-ink mb-8">The Cathedral and the Bazaar</h2>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                There is a famous essay about software development: <em>The Cathedral and the Bazaar</em>. It contrasts
+                two models—the carefully designed cathedral, built by a small team to a precise plan, versus the bazaar,
+                where a thousand contributors throw code at the wall and see what sticks.
+            </p>
+
+            <blockquote class="pull-quote">
+                "We are building a cathedral."
+            </blockquote>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                Not because cathedrals are better—bazaars have produced Linux, Apache, and Wikipedia. But because our
+                team is small, our time is limited, and our vision is specific. We cannot afford to refactor the whole
+                codebase every time someone adds a helper function to <code
+                    class="font-mono text-sm bg-stone-100 px-2 py-0.5 rounded">GameEngine.js</code>.
+            </p>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                The Hub-and-Spoke architecture is our blueprint. The 600-line limit is our flying buttress. The Folder
+                Trigger is our vaulted ceiling. Law #3 is our rose window—complex, beautiful, and absolutely
+                non-negotiable.
+            </p>
+
+            <p class="font-serif text-body text-ink-light mb-6">
+                We are twenty-three days into the pivot. We have seventeen spokes. We have an asset pipeline that mixes
+                shaders and models and primitives. Our team is unconventional: the Lead Architect role is filled by an
+                AI system (Claude Opus), while the Technical Artist/Engineer tickets are executed by agentic models
+                (Gemini Flash) operating on the Antigravity platform. The human provides vision and approval; the
+                machines provide velocity and precision.
+            </p>
+
+            <p class="font-serif text-body text-ink font-medium text-lg mb-6">
+                And we have a conductor who knows nothing—and that is precisely why the music plays.
+            </p>
+        </section>
+
+        <!-- Appendix -->
+        <section class="reveal mt-16">
+            <div class="section-divider">
+                <span class="font-serif italic text-ink-muted">Appendix</span>
+            </div>
+
+            <h2 class="font-serif text-headline text-ink mb-8">Quick Reference</h2>
+
+            <!-- All Laws -->
+            <h3 class="font-serif text-xl text-ink mb-6 font-medium">Core Laws</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
+                <div class="law-card">
+                    <span class="law-number">Law #1</span>
+                    <h4 class="font-sans font-semibold text-ink mb-1">Conductor Rule</h4>
+                    <p class="font-sans text-sm text-ink-muted">GameEngine.js ≤ 600 lines, orchestration only</p>
+                </div>
+                <div class="law-card">
+                    <span class="law-number">Law #2</span>
+                    <h4 class="font-sans font-semibold text-ink mb-1">Folder Trigger</h4>
+                    <p class="font-sans text-sm text-ink-muted">If file > 500 lines → decompose into subfolder</p>
+                </div>
+                <div class="law-card">
+                    <span class="law-number">Law #3</span>
+                    <h4 class="font-sans font-semibold text-ink mb-1">Transform Ownership</h4>
+                    <p class="font-sans text-sm text-ink-muted">Only the owner mutates its transforms</p>
+                </div>
+                <div class="law-card">
+                    <span class="law-number">Law #4</span>
+                    <h4 class="font-sans font-semibold text-ink mb-1">Permission First</h4>
+                    <p class="font-sans text-sm text-ink-muted">Ask "which system owns this?" before coding</p>
+                </div>
+                <div class="law-card">
+                    <span class="law-number">Law #5</span>
+                    <h4 class="font-sans font-semibold text-ink mb-1">Aesthetic Integrity</h4>
+                    <p class="font-sans text-sm text-ink-muted">UI follows frontend-design.md</p>
+                </div>
+                <div class="law-card">
+                    <span class="law-number">Law #6</span>
+                    <h4 class="font-sans font-semibold text-ink mb-1">Checkpoint Rule</h4>
+                    <p class="font-sans text-sm text-ink-muted">Branch before risky tasks, commit after</p>
+                </div>
+            </div>
+
+            <!-- Decision Tree -->
+            <h3 class="font-serif text-xl text-ink mb-6 font-medium">Decision Tree: Where Does This Code Go?</h3>
+
+            <div class="diagram-box">Is it orchestration (init, update, routing)?
+                ├── YES → GameEngine.js (if < 600 lines) └── NO → Does a spoke already own this domain? ├── YES → Add to
+                    that spoke (if < 500 lines) └── NO → Propose a new spoke → Get approval → Create new file</div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footnote mt-16">
+            <p class="mb-4">
+                <strong>About this system:</strong> This essay was authored by <strong>Claude Opus</strong>, serving as
+                the Lead Architect for System Override. The architectural laws described here are not merely guidelines—
+                they are mechanically enforced constraints that govern how agentic contributors (Gemini 3 Flash models
+                operating via <a href="https://deepmind.google/research/"
+                    class="text-accent-gold hover:underline">Antigravity</a>)
+                may modify the codebase.
+            </p>
+            <p>
+                The human role is directorial: setting vision, approving plans, and reviewing output. The AI roles are
+                operational: researching, planning, coding, and testing. This document reflects both the philosophy and
+                the practical reality of AI-native software architecture.
+            </p>
+        </footer>
+
+    </article>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Reading Progress Bar
+        window.addEventListener('scroll', () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrolled = (window.scrollY / docHeight) * 100;
+            document.getElementById('reading-progress').style.width = `${scrolled}%`;
+        });
+
+        // Scroll Reveal
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // --- Interactive Hub & Spoke Visualization ---
+        const hubContainer = document.getElementById('hub-visual-container');
+        const hubCanvas = document.getElementById('hub-canvas');
+
+        if (hubContainer && hubCanvas) {
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1C1917);
+
+            const camera = new THREE.PerspectiveCamera(50, hubContainer.clientWidth / hubContainer.clientHeight, 0.1, 100);
+            camera.position.set(0, 0, 12);
+
+            const renderer = new THREE.WebGLRenderer({ canvas: hubCanvas, antialias: true });
+            renderer.setSize(hubContainer.clientWidth, hubContainer.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0xD4A855, 2, 50);
+            pointLight.position.set(0, 0, 5);
+            scene.add(pointLight);
+
+            // Hub (Central Golden Icosahedron)
+            const hubGeometry = new THREE.IcosahedronGeometry(1.2, 0);
+            const hubMaterial = new THREE.MeshStandardMaterial({
+                color: 0xD4A855,
+                metalness: 0.8,
+                roughness: 0.2,
+                wireframe: false
+            });
+            const hub = new THREE.Mesh(hubGeometry, hubMaterial);
+            scene.add(hub);
+
+            // Hub wireframe overlay
+            const hubWireGeometry = new THREE.IcosahedronGeometry(1.25, 0);
+            const hubWireMaterial = new THREE.MeshBasicMaterial({
+                color: 0xFFD700,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.4
+            });
+            const hubWire = new THREE.Mesh(hubWireGeometry, hubWireMaterial);
+            scene.add(hubWire);
+
+            // Spokes (Small spheres in orbit)
+            const spokes = [];
+            const spokeCount = 17;
+            const spokeColors = [0x60A5FA, 0x34D399, 0xF87171, 0xA78BFA, 0xFBBF24];
+
+            for (let i = 0; i < spokeCount; i++) {
+                const angle = (i / spokeCount) * Math.PI * 2;
+                const radius = 3.5 + Math.sin(i * 0.5) * 0.5;
+                const yOffset = (Math.random() - 0.5) * 2;
+
+                const spokeGeo = new THREE.SphereGeometry(0.15 + Math.random() * 0.1, 16, 16);
+                const spokeMat = new THREE.MeshStandardMaterial({
+                    color: spokeColors[i % spokeColors.length],
+                    metalness: 0.6,
+                    roughness: 0.3,
+                    emissive: spokeColors[i % spokeColors.length],
+                    emissiveIntensity: 0.2
+                });
+                const spoke = new THREE.Mesh(spokeGeo, spokeMat);
+
+                spoke.userData = {
+                    angle: angle,
+                    radius: radius,
+                    yOffset: yOffset,
+                    speed: 0.002 + Math.random() * 0.002
+                };
+
+                spoke.position.x = Math.cos(angle) * radius;
+                spoke.position.y = yOffset;
+                spoke.position.z = Math.sin(angle) * radius;
+
+                spokes.push(spoke);
+                scene.add(spoke);
+
+                // Connection line to hub
+                const lineGeo = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, 0, 0),
+                    spoke.position
+                ]);
+                const lineMat = new THREE.LineBasicMaterial({
+                    color: spokeColors[i % spokeColors.length],
+                    transparent: true,
+                    opacity: 0.3
+                });
+                const line = new THREE.Line(lineGeo, lineMat);
+                line.userData.spoke = spoke;
+                spokes.push(line);
+                scene.add(line);
+            }
+
+            // Animation
+            function animateHub() {
+                requestAnimationFrame(animateHub);
+
+                hub.rotation.x += 0.003;
+                hub.rotation.y += 0.005;
+                hubWire.rotation.x += 0.003;
+                hubWire.rotation.y += 0.005;
+
+                spokes.forEach(obj => {
+                    if (obj.userData.angle !== undefined) {
+                        obj.userData.angle += obj.userData.speed;
+                        obj.position.x = Math.cos(obj.userData.angle) * obj.userData.radius;
+                        obj.position.z = Math.sin(obj.userData.angle) * obj.userData.radius;
+                    }
+                    if (obj.userData.spoke) {
+                        const positions = obj.geometry.attributes.position.array;
+                        const spokePos = obj.userData.spoke.position;
+                        positions[3] = spokePos.x;
+                        positions[4] = spokePos.y;
+                        positions[5] = spokePos.z;
+                        obj.geometry.attributes.position.needsUpdate = true;
+                    }
+                });
+
+                renderer.render(scene, camera);
+            }
+
+            animateHub();
+
+            // Resize handler
+            window.addEventListener('resize', () => {
+                camera.aspect = hubContainer.clientWidth / hubContainer.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(hubContainer.clientWidth, hubContainer.clientHeight);
+            });
+        }
+
+        // --- Hero Background (Subtle particles) ---
+        const heroContainer = document.getElementById('hero-canvas-container');
+        if (heroContainer) {
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.z = 15;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            heroContainer.appendChild(renderer.domElement);
+
+            // Floating particles
+            const particleCount = 50;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 40;
+                positions[i + 1] = (Math.random() - 0.5) * 30;
+                positions[i + 2] = (Math.random() - 0.5) * 10;
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+            const material = new THREE.PointsMaterial({
+                color: 0xD4A855,
+                size: 0.08,
+                transparent: true,
+                opacity: 0.6
+            });
+
+            const points = new THREE.Points(geometry, material);
+            scene.add(points);
+
+            function animateHero() {
+                requestAnimationFrame(animateHero);
+                points.rotation.y += 0.0005;
+                points.rotation.x += 0.0002;
+                renderer.render(scene, camera);
+            }
+
+            animateHero();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+    </script>
+
+</body>
+
+</html>

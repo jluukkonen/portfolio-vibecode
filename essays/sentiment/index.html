@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Lab | Vibe Experiments</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'twitch-bg': '#0e0b16', // Deep purple-black
+                        'twitch-purple': '#9146FF',
+                        'cyber-cyan': '#00F0FF',
+                        'glass-border': 'rgba(145, 70, 255, 0.2)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <!-- Simple flexible sentiment, usually we'd use 'vader-sentiment' but a simple wordlist approach is faster for client-side demo if CDN fails. 
+         Let's try a browser-compatible VADER port or fallback to a custom lightweight implementation. 
+         Using 'sentiment' npm package via standard CDN often requires build steps. 
+         We'll implement a lightweight VADER-like scorer inline for reliability. -->
+
+    <style>
+        body {
+            background-color: #0e0b16;
+            color: #EFEFF1;
+        }
+
+        /* Glassmorphism Panel (Deep Frost) */
+        .glass {
+            background: rgba(14, 11, 22, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(145, 70, 255, 0.3);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            /* Faint white inset */
+        }
+
+        /* Soft Outer Glow on Hover */
+        .glass:hover {
+            box-shadow: 0 0 20px rgba(145, 70, 255, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+            border-color: rgba(145, 70, 255, 0.6);
+        }
+
+        /* Cyberpunk Glitch (RGB Split) */
+        .glitch-text {
+            position: relative;
+        }
+
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0e0b16;
+            /* Hide main text behind split layers occasionally */
+        }
+
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -2px 0 #FF00F5;
+            /* Pink/Red Layer */
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 3s infinite linear alternate-reverse;
+        }
+
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -2px 0 #00F0FF;
+            /* Cyan/Blue Layer */
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 2s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% {
+                clip: rect(12px, 9999px, 81px, 0);
+                transform: skew(0.5deg);
+            }
+
+            5% {
+                clip: rect(72px, 9999px, 12px, 0);
+                transform: skew(0.5deg);
+            }
+
+            10% {
+                clip: rect(6px, 9999px, 93px, 0);
+                transform: skew(0.5deg);
+            }
+
+            95% {
+                transform: skew(0.1deg);
+            }
+
+            100% {
+                clip: rect(16px, 9999px, 7px, 0);
+                transform: skew(0);
+            }
+        }
+
+        @keyframes glitch-anim2 {
+            0% {
+                clip: rect(65px, 9999px, 100px, 0);
+                transform: skew(0.3deg);
+            }
+
+            100% {
+                clip: rect(10px, 9999px, 40px, 0);
+                transform: skew(0);
+            }
+        }
+    </style>
+
+    <!-- Vibe Utils -->
+    <script src="../../assets/js/command-palette.js?v=4"></script>
+    <script src="../../assets/js/audio-system.js?v=4"></script>
+</head>
+
+<body class="bg-[#0e0b16] text-white selection:bg-twitch-purple selection:text-white overflow-x-hidden min-h-screen">
+
+    <!-- Sticky Nav -->
+    <nav
+        class="fixed top-0 left-0 w-full z-50 px-6 py-4 flex justify-between items-center glass border-b border-white/5 bg-deepNavy/80">
+        <a href="../../index.html#projects" class="text-sm font-mono text-white/60 hover:text-white transition-colors">
+            ← EJECT TO TERMINAL
+        </a>
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-neonGreen animate-pulse"></span>
+            <span class="text-xs font-mono tracking-widest uppercase text-neonGreen">System Live</span>
+        </div>
+    </nav>
+
+    <!-- Main Lab Interface -->
+    <main class="flex-1 pt-24 pb-12 px-6 container mx-auto max-w-7xl">
+
+        <!-- Header -->
+        <header class="py-12 border-b border-twitch-purple/20 relative z-10">
+            <div class="max-w-6xl mx-auto px-6">
+                <h1 class="font-display font-black text-5xl md:text-7xl mb-2 tracking-tighter text-white glitch-text"
+                    data-text="SENTIMENT_LAB">
+                    SENTIMENT_LAB<span class="text-twitch-purple">.exe</span>
+                </h1>
+                <p class="font-mono text-sm md:text-base text-gray-400 uppercase tracking-widest">
+                    <span class="text-cyber-cyan">>></span> HUD_System_Ready // VADER_CORE_ONLINE
+                </p>
+            </div>
+        </header>
+
+        <main class="relative z-10 max-w-6xl mx-auto px-6 py-12">
+
+            <!-- Data Source & Status -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <!-- File Input / Drop Zone -->
+                <div class="glass p-6 rounded-none col-span-1 border-l-4 border-twitch-purple relative group cursor-pointer hover:bg-twitch-purple/5 transition-colors"
+                    id="drop-zone">
+                    <input type="file" id="csv-input" accept=".csv"
+                        class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+
+                    <div class="mb-4 pointer-events-none">
+                        <h3
+                            class="text-[10px] font-display font-bold tracking-widest text-twitch-purple uppercase mb-2 group-hover:text-white transition-colors">
+                            DATA_SOURCE_INPUT</h3>
+                        <div class="text-xl font-bold font-mono truncate text-white" id="file-name">dataset.csv</div>
+                        <div class="text-xs text-gray-500 mt-1 font-mono" id="message-count">--- MSG_COUNT</div>
+                    </div>
+
+                    <div class="flex justify-between items-end pointer-events-none">
+                        <div
+                            class="text-[10px] bg-twitch-purple/20 text-twitch-purple font-bold tracking-widest inline-block px-2 py-1 border border-twitch-purple/30 peer-hover:bg-twitch-purple peer-hover:text-white transition-all shadow-[0_0_10px_rgba(145,70,255,0.2)]">
+                            UPLOAD
+                        </div>
+                        <!-- External Helper Link -->
+                        <button
+                            onclick="event.preventDefault(); window.open('https://www.twitchchatdownloader.com', '_blank')"
+                            class="pointer-events-auto relative z-20 text-[10px] text-gray-500 hover:text-cyber-cyan font-mono underline cursor-pointer hover:no-underline transition-colors">
+                            GET_CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div
+                    class="glass p-6 rounded-none col-span-1 border-l-2 border-cyber-cyan group hover:shadow-[0_0_20px_rgba(0,240,255,0.15)] transition-all">
+                    <h3 class="text-[10px] font-display font-bold tracking-widest text-cyber-cyan uppercase mb-2">
+                        POSITIVITY_INDEX</h3>
+                    <div class="text-3xl font-bold font-display text-white tracking-tight" id="avg-sentiment">---</div>
+                    <div class="text-xs text-gray-500 mt-1 font-mono">COMPOUND_SCORE</div>
+                </div>
+
+                <div
+                    class="glass p-6 rounded-none col-span-1 border-l-2 border-neon-pink group hover:shadow-[0_0_20px_rgba(255,0,245,0.15)] transition-all">
+                    <h3 class="text-[10px] font-display font-bold tracking-widest text-neon-pink uppercase mb-2">
+                        HYPE_MACHINE</h3>
+                    <div class="text-lg font-bold font-mono truncate text-white" id="top-user">---</div>
+                    <div class="text-xs text-gray-500 mt-1 font-mono">MAX_VOLUME_USER</div>
+                </div>
+
+                <div
+                    class="glass p-6 rounded-none col-span-1 border-l-2 border-red-500 group hover:shadow-[0_0_20px_rgba(239,68,68,0.15)] transition-all">
+                    <h3 class="text-[10px] font-display font-bold tracking-widest text-red-500 uppercase mb-2">
+                        TOXIC_SPIKE</h3>
+                    <div class="text-lg font-bold font-mono truncate text-white" id="neg-spike">---</div>
+                    <div class="text-xs text-gray-500 mt-1 font-mono">LOWEST_DIP_TIME</div>
+                </div>
+            </div>
+
+            <!-- Live Tester & Methodology -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Live Tester -->
+                <div class="lg:col-span-3 glass p-6 rounded-2xl">
+                    <h3 class="font-mono text-xs text-cyber-cyan mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 bg-cyber-cyan rounded-full animate-pulse"></span>
+                        // LIVE NEURAL TESTER
+                    </h3>
+                    <div class="flex gap-4">
+                        <input type="text" id="test-input"
+                            placeholder="Type a chat message (e.g. 'This stream is POG!')"
+                            class="flex-1 bg-twitch-bg border border-white/10 rounded-lg px-4 py-3 font-mono text-sm focus:border-twitch-purple focus:ring-1 focus:ring-twitch-purple focus:outline-none text-white placeholder-white/20 transition-all">
+                        <button id="test-btn"
+                            class="bg-twitch-purple text-white px-6 py-2 rounded-lg font-mono text-xs font-bold hover:bg-twitch-purple-dark hover:shadow-[0_0_15px_rgba(145,70,255,0.4)] transition-all border border-transparent">
+                            ANALYZE
+                        </button>
+                    </div>
+                    <div id="test-result"
+                        class="mt-4 font-mono text-sm hidden p-3 bg-black/30 rounded border border-white/5">
+                        Result: <span id="test-score" class="font-bold">0.00</span>
+                        <span class="text-gray-400 ml-2 text-xs border-l border-white/10 pl-2"
+                            id="test-breakdown"></span>
+                    </div>
+                </div>
+
+                <!-- Theory Info (HIDDEN) -->
+                <div class="hidden lg:col-span-1 glass p-6 rounded-2xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-mono text-xs text-gray-500 mb-2">// TUNING_MATRIX</h3>
+                        <p class="text-xs text-gray-400 mb-4 leading-relaxed">
+                            Adjust weights for community slang. Updates real-time.
+                        </p>
+                    </div>
+
+                    <!-- Add Word -->
+                    <div class="flex gap-2 mb-2">
+                        <input type="text" id="new-word" placeholder="Word"
+                            class="w-full bg-twitch-bg border border-white/10 rounded px-3 py-2 font-mono text-xs text-white focus:border-cyber-cyan focus:outline-none">
+                        <input type="number" id="new-score" placeholder="+/-" step="0.1"
+                            class="w-20 bg-twitch-bg border border-white/10 rounded px-3 py-2 font-mono text-xs text-white focus:border-cyber-cyan focus:outline-none">
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="add-word-btn"
+                            class="flex-1 bg-cyber-cyan/10 border border-cyber-cyan/30 text-cyber-cyan px-4 py-2 rounded font-mono text-[10px] font-bold hover:bg-cyber-cyan hover:text-black transition-all">
+                            ADD
+                        </button>
+                        <button onclick="document.getElementById('dict-modal').classList.remove('hidden')"
+                            class="flex-1 text-[10px] text-center border border-white/10 rounded py-2 hover:bg-white/5 transition-colors text-gray-400 hover:text-white">
+                            VIEW DICT
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart -->
+            <div class="glass p-6 rounded-xl border border-white/5 relative overflow-hidden">
+                <h3 class="font-mono text-xs text-white/40 mb-4 flex justify-between">
+                    <span>// REAL-TIME VISUALIZATION</span>
+                    <span class="text-vividAzure">RES: 10s AVG</span>
+                </h3>
+                <div class="canvas-container">
+                    <canvas id="sentimentChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chat Console Controls -->
+            <div class="mt-8 glass p-6 rounded-none border-l-4 border-white/20 relative">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                    <h3 class="font-mono text-xs text-white/40 flex items-center gap-2">
+                        <span class="w-2 h-2 bg-white/40 rounded-full animate-pulse"></span>
+                        // CHAT_LOG_CONSOLE
+                    </h3>
+
+                    <!-- Search & Filter Controls -->
+                    <div class="flex w-full md:w-auto gap-2 items-center">
+                        <button id="select-all-btn"
+                            class="px-3 py-2 bg-white/5 hover:bg-white/10 text-white/60 text-[10px] font-mono rounded border border-white/5 transition-colors">
+                            [ ] SELECT_VISIBLE
+                        </button>
+                        <div class="relative flex-1 md:w-64">
+                            <input type="text" id="chat-search" placeholder="SEARCH_LOGS..."
+                                class="w-full bg-twitch-bg border border-white/10 rounded-lg px-4 py-2 font-mono text-xs text-white focus:border-cyber-cyan focus:outline-none placeholder-white/20">
+                            <span class="absolute right-3 top-2 text-white/20 text-[10px] font-mono">CMD_F</span>
+                        </div>
+                        <button id="reset-filter-btn"
+                            class="hidden px-4 py-2 bg-white/5 hover:bg-white/10 text-white/60 text-[10px] font-mono rounded border border-white/5 transition-colors">
+                            RESET_FILTER
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scrollable Log Container -->
+                <div class="h-[400px] overflow-y-auto pr-2 custom-scrollbar border border-white/5 bg-black/20 rounded-lg p-2"
+                    id="chat-console">
+                    <!-- Logs injected here -->
+                    <div class="flex items-center justify-center h-full text-white/20 font-mono text-xs">
+                        [WAITING_FOR_DATA_STREAM...]
+                    </div>
+                </div>
+
+                <!-- Payload Bar (Floating) -->
+                <div id="payload-bar"
+                    class="absolute bottom-4 left-1/2 -translate-x-1/2 w-[90%] md:w-auto bg-twitch-bg/95 border border-twitch-purple shadow-[0_0_20px_rgba(145,70,255,0.3)] rounded-xl py-3 px-6 flex items-center gap-6 z-20 hidden backdrop-blur-md">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-neonGreen animate-pulse"></div>
+                        <div class="font-mono text-xs font-bold text-white"><span id="selected-count">0</span>
+                            DATA_POINTS_STAGED</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="clear-selection-btn"
+                            class="text-[10px] font-mono text-white/60 hover:text-white px-3 py-1 hover:bg-white/10 rounded transition-colors">
+                            CLEAR
+                        </button>
+                        <button id="transfer-lab-btn"
+                            class="text-[10px] font-mono font-bold text-black bg-cyber-cyan px-4 py-1 rounded hover:shadow-[0_0_10px_#00F0FF] transition-all">
+                            INITIALIZE_LAB_TRANSFER 🚀
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Raw Log Sample (Anomaly) -->
+            <div class="mt-8 glass p-6 rounded-none border-l-4 border-red-500/50">
+                <h3 class="font-mono text-xs text-white/40 mb-4">// ANOMALY DETECTION (Top 5 Negative & Positive)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-neonGreen text-xs font-mono mb-2">>> POSITIVE EXTREMES</h4>
+                        <ul class="space-y-2 text-xs font-mono text-white/70" id="pos-list"></ul>
+                    </div>
+                    <div>
+                        <h4 class="text-neonRed text-xs font-mono mb-2">>> NEGATIVE EXTREMES</h4>
+                        <ul class="space-y-2 text-xs font-mono text-white/70" id="neg-list"></ul>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Dictionary Modal -->
+        <div id="dict-modal"
+            class="fixed inset-0 z-[100] bg-deepNavy/90 backdrop-blur-sm hidden flex items-center justify-center p-6">
+            <div
+                class="bg-[#0A1124] border border-white/10 rounded-xl p-8 max-w-2xl w-full max-h-[80vh] overflow-y-auto shadow-2xl relative">
+                <button onclick="document.getElementById('dict-modal').classList.add('hidden')"
+                    class="absolute top-6 right-6 text-white/40 hover:text-white">✕</button>
+                <h2 class="text-xl font-mono text-vividAzure mb-6">>> SENTIMENT_DICTIONARY_JSON</h2>
+                <div class="grid grid-cols-2 gap-8 font-mono text-xs">
+                    <div>
+                        <h4 class="text-neonGreen mb-3 border-b border-white/10 pb-2">POSITIVE WEIGHTS</h4>
+                        <ul class="space-y-1 text-white/60" id="modal-pos-list"></ul>
+                    </div>
+                    <div>
+                        <h4 class="text-neonRed mb-3 border-b border-white/10 pb-2">NEGATIVE WEIGHTS</h4>
+                        <ul class="space-y-1 text-white/60" id="modal-neg-list"></ul>
+                    </div>
+                </div>
+                <p class="mt-6 text-[10px] text-white/30 font-mono">* Weights are derived from VADER academic dataset +
+                    Custom Twitch Slang overrides.</p>
+            </div>
+        </div>
+
+        <!-- Message Detail Modal -->
+        <div id="msg-modal"
+            class="fixed inset-0 z-[100] bg-deepNavy/90 backdrop-blur-md hidden flex items-center justify-center p-6">
+            <div class="glass p-8 max-w-lg w-full rounded-2xl relative border-2 border-white/10">
+                <button onclick="document.getElementById('msg-modal').classList.add('hidden')"
+                    class="absolute top-4 right-4 text-white/40 hover:text-white">✕</button>
+
+                <h3 class="font-mono text-xs text-cyber-cyan mb-2">// MESSAGE_INSPECTOR</h3>
+                <div class="text-2xl font-display font-bold text-white mb-4 leading-tight" id="modal-msg-text">
+                    "This is a placeholder message."
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-black/30 p-3 rounded border border-white/5">
+                        <div class="text-[10px] text-white/40 font-mono mb-1">USER</div>
+                        <div class="text-sm font-mono text-twitch-purple font-bold" id="modal-msg-user">@User</div>
+                    </div>
+                    <div class="bg-black/30 p-3 rounded border border-white/5">
+                        <div class="text-[10px] text-white/40 font-mono mb-1">SCORE</div>
+                        <div class="text-sm font-mono font-bold" id="modal-msg-score">0.00</div>
+                    </div>
+                </div>
+
+                <h4 class="font-mono text-[10px] text-white/30 mb-2 border-b border-white/5 pb-1">DETECTED_TOKENS</h4>
+                <div class="flex flex-wrap gap-2" id="modal-msg-tokens">
+                    <!-- Tokens injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Logic Script -->
+        <script type="module">
+            // VADER Dictionary
+            const SENTIMENT_DICT = {
+                "good": 1.9, "great": 3.1, "awesome": 3.5, "excellent": 3.2, "happy": 2.7,
+                "love": 3.2, "wonderful": 2.8, "best": 3.2, "excited": 2.5, "fun": 2.3,
+                "bad": -2.5, "terrible": -3.0, "horrible": -3.5, "hate": -2.9, "worst": -3.1,
+                "sad": -2.1, "angry": -2.3, "mad": -2.1, "sucks": -2.0, "boring": -1.5,
+                // Gemini 3 Calibrated Twitch Slang
+                "lul": 2.0, "kappa": 0.0, "kreygasm": 3.5, "pog": 3.5, "pogchamp": 3.5,
+                "kekw": 2.5, "curselit": 3.0, "twitchunity": 2.5, "heyguys": 2.0, "o7": 2.0,
+                "sadge": -2.5, "goddess": 4.0, "queen": 4.0, "simp": 1.5, "thicc": 3.5,
+                "goon": 2.0, "w": 3.0, "l": -3.0, "hypers": 3.5, "pepelaugh": 1.5,
+                "monkas": -1.5, "omegalul": 2.5, "ez": 2.5, "copium": -0.5, "booba": 3.5,
+                "4head": 1.0, "residentsleeper": -3.0, "notlikethis": -2.5, "dansgame": -2.5,
+                "wutface": -2.5, "failfish": -2.0, "poggers": 3.0, "feelsgoodman": 3.5,
+                "feelsbadman": -3.0, "widepeepohappy": 3.5, "peepohappy": 3.0, "peeposad": -2.5,
+                "monkaw": -2.5, "weirdge": -2.0, "madge": -2.5, "prayge": 3.0, "susge": -1.0,
+                "based": 3.5, "mid": -2.5, "cooked": -3.0, "gyatt": 3.5, "rizz": 3.0,
+                "slay": 3.5, "nodder": 1.5, "noppers": -1.0, "d:": -2.0, "vohiyo": 2.5,
+                "biblethump": -2.5, "babyrage": -2.0, "deadge": -3.0, "modcheck": -0.5,
+                "peepoweird": -2.0, "peeporiot": 2.0, "yikes": -2.0, "clap": 2.5
+            };
+
+            function analyzeSentiment(text) {
+                if (!text) return { score: 0, words: [] };
+                const words = text.toLowerCase().match(/\b\w+\b/g) || [];
+                let score = 0;
+                let count = 0;
+                const foundWords = [];
+
+                words.forEach(word => {
+                    if (SENTIMENT_DICT[word]) {
+                        score += SENTIMENT_DICT[word];
+                        count++;
+                        foundWords.push({ word, score: SENTIMENT_DICT[word] });
+                    }
+                });
+
+                if (count === 0) return { score: 0, words: [] };
+                const normalized = score / Math.sqrt(score * score + 15);
+                return { score: normalized, words: foundWords };
+            }
+
+            let loadedCSVData = null; // Raw Data
+            let filteredData = null; // Search/Time filtered
+            let myChart = null;
+
+            async function init() {
+                // Live Tester
+                document.getElementById('test-btn').addEventListener('click', runLiveTest);
+                document.getElementById('test-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') runLiveTest() });
+
+                function runLiveTest() {
+                    const input = document.getElementById('test-input').value;
+                    const result = analyzeSentiment(input);
+                    const resDiv = document.getElementById('test-result');
+                    const scoreSpan = document.getElementById('test-score');
+                    const bdSpan = document.getElementById('test-breakdown');
+
+                    resDiv.classList.remove('hidden');
+                    scoreSpan.innerText = result.score.toFixed(4);
+                    if (result.score > 0) scoreSpan.className = "font-bold text-neonGreen";
+                    else if (result.score < 0) scoreSpan.className = "font-bold text-neonRed";
+                    else scoreSpan.className = "font-bold text-white";
+                    bdSpan.innerText = `Tokens: [${result.words.map(w => `${w.word}(${w.score})`).join(', ')}]`;
+                }
+
+                // Add Word
+                document.getElementById('add-word-btn').addEventListener('click', () => {
+                    // ... existing add word logic ...
+                    const word = document.getElementById('new-word').value.toLowerCase().trim();
+                    const score = parseFloat(document.getElementById('new-score').value);
+                    if (word && !isNaN(score)) {
+                        SENTIMENT_DICT[word] = score;
+                        const btn = document.getElementById('add-word-btn');
+                        btn.innerText = "ADDED!";
+                        setTimeout(() => btn.innerText = "ADD", 1000);
+                        document.getElementById('new-word').value = '';
+                        document.getElementById('new-score').value = '';
+                        populateModal();
+                        if (loadedCSVData) processData(loadedCSVData);
+                    }
+                });
+
+                populateModal();
+
+                // CSV Handlers
+                const input = document.getElementById('csv-input');
+                input.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => parseCSV(event.target.result, file.name);
+                        reader.readAsText(file);
+                    }
+                });
+
+                // Default Load
+                try {
+                    const response = await fetch('dataset.csv');
+                    if (response.ok) {
+                        const csvText = await response.text();
+                        parseCSV(csvText, 'dataset.csv');
+                    }
+                } catch (e) { console.log('No default dataset found'); }
+
+                // Search Listener
+                document.getElementById('chat-search').addEventListener('input', (e) => {
+                    const query = e.target.value.toLowerCase();
+                    if (!loadedCSVData) return;
+
+                    // Simple text filter
+                    const matches = loadedCSVData.filter(row =>
+                        (row.message && row.message.toLowerCase().includes(query)) ||
+                        (row.user_name && row.user_name.toLowerCase().includes(query))
+                    );
+                    renderChatConsole(matches);
+                });
+
+                // Reset Button
+                document.getElementById('reset-filter-btn').addEventListener('click', () => {
+                    document.getElementById('chat-search').value = '';
+                    document.getElementById('reset-filter-btn').classList.add('hidden');
+                    renderChatConsole(loadedCSVData); // Show all
+                });
+            }
+
+            function parseCSV(text, filename) {
+                Papa.parse(text, {
+                    header: true, skipEmptyLines: true,
+                    complete: function (results) {
+                        document.getElementById('file-name').innerText = filename;
+                        loadedCSVData = results.data;
+                        processData(results.data);
+                    }
+                });
+            }
+
+            function populateModal() {
+                const posList = document.getElementById('modal-pos-list');
+                const negList = document.getElementById('modal-neg-list');
+                posList.innerHTML = ''; negList.innerHTML = '';
+                Object.entries(SENTIMENT_DICT).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).forEach(([word, score]) => {
+                    const li = document.createElement('li');
+                    li.className = "flex justify-between";
+                    li.innerHTML = `<span>"${word}"</span> <span>${score}</span>`;
+                    if (score > 0) posList.appendChild(li); else negList.appendChild(li);
+                });
+            }
+
+            function processData(rows) {
+                document.getElementById('message-count').innerText = `${rows.length} logs`;
+
+                const buckets = {};
+                const sortedByScore = [];
+                let totalScore = 0;
+                const userCounts = {};
+
+                rows.forEach(row => {
+                    if (!row.message) return;
+                    const time = parseInt(row.time);
+                    const analysis = analyzeSentiment(row.message);
+                    row.sentimentScore = analysis.score; // Attach score to row object
+
+                    totalScore += analysis.score;
+
+                    // Analytics
+                    const user = row.user_name || 'anon';
+                    userCounts[user] = (userCounts[user] || 0) + 1;
+
+                    // Bucketing (1 min)
+                    if (!isNaN(time)) {
+                        const minute = Math.floor(time / 60);
+                        if (!buckets[minute]) buckets[minute] = [];
+                        buckets[minute].push(analysis.score);
+                    }
+                    sortedByScore.push({ ...row, score: analysis.score });
+                });
+
+                // Chart Data
+                const labels = [];
+                const dataPoints = [];
+                let lowestDip = 0, lowestDipTime = 0;
+
+                Object.keys(buckets).sort((a, b) => a - b).forEach(min => {
+                    const scores = buckets[min];
+                    const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+                    labels.push(`${min}m`);
+                    dataPoints.push(avg);
+                    if (avg < lowestDip) { lowestDip = avg; lowestDipTime = min; }
+                });
+
+                // Metrics UI
+                const overallAvg = (totalScore / rows.length) || 0;
+                document.getElementById('avg-sentiment').innerText = overallAvg.toFixed(3);
+                document.getElementById('avg-sentiment').className = `text-3xl font-bold font-display tracking-tight ${overallAvg > 0 ? 'text-neonGreen' : 'text-neonRed'}`;
+
+                const topUser = Object.keys(userCounts).reduce((a, b) => userCounts[a] > userCounts[b] ? a : b, "---");
+                document.getElementById('top-user').innerText = `@${topUser}`;
+                document.getElementById('neg-spike').innerText = `${lowestDipTime}m mark`;
+
+                // Anomaly Lists
+                sortedByScore.sort((a, b) => b.score - a.score);
+                renderAnomalyList('pos-list', sortedByScore.slice(0, 5), 'text-neonGreen');
+                renderAnomalyList('neg-list', sortedByScore.slice(-5).reverse(), 'text-neonRed');
+
+                // Render Logs & Chart
+                renderChatConsole(rows);
+                renderChart(labels, dataPoints, buckets); // Pass buckets for click handling
+            }
+
+            function renderAnomalyList(id, items, colorClass) {
+                const list = document.getElementById(id);
+                list.innerHTML = '';
+                items.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = "cursor-pointer hover:bg-white/5 p-1 rounded transition-colors";
+                    li.innerHTML = `<span class="text-white/40 font-mono">[${item.user_name || '?'}]</span> "${item.message.substring(0, 30)}..." <span class="${colorClass}">(${item.score.toFixed(2)})</span>`;
+                    li.onclick = () => showMessageModal(item.message, item.user_name, item.score);
+                    list.appendChild(li);
+                });
+            }
+
+            let allChatItems = [];
+            let displayedCount = 0;
+            const CHAT_BATCH_SIZE = 100;
+            let selectedMessages = new Set();
+
+            document.addEventListener('DOMContentLoaded', () => {
+                // Select All Visible
+                document.getElementById('select-all-btn').addEventListener('click', () => {
+                    // Select everything currently available in the filtered list
+                    allChatItems.forEach(item => selectedMessages.add(item));
+                    renderChatConsole(allChatItems); // Refresh to show checks
+                    updatePayloadBar();
+                });
+
+                // Clear
+                document.getElementById('clear-selection-btn').addEventListener('click', () => {
+                    selectedMessages.clear();
+                    renderChatConsole(allChatItems);
+                    updatePayloadBar();
+                });
+
+                // Transfer to Satellite Lab
+                document.getElementById('transfer-lab-btn').addEventListener('click', async () => {
+                    const btn = document.getElementById('transfer-lab-btn');
+                    const originalText = btn.innerText;
+                    btn.innerText = "TRANSMITTING... 📡";
+
+                    try {
+                        const payload = {
+                            meta: { source: "Sentiment Explorer", timestamp: Date.now() },
+                            data: Array.from(selectedMessages)
+                        };
+
+                        // Send to Python Backend (Cloud)
+                        const response = await fetch('https://sentiment-brain.onrender.com/transfer', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (response.ok) {
+                            btn.innerText = "SUCCESS! OPENING LAB...";
+                            setTimeout(() => {
+                                window.open('https://sentiment-brain.onrender.com', '_blank');
+                                btn.innerText = originalText;
+                            }, 800);
+                        } else {
+                            throw new Error("Server responded with " + response.status);
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        btn.innerText = "CONNECTION FAILED ❌";
+                        alert("Satellite Link Offline.\nPlease ensure 'server.py' is running on localhost:8000.\n(Run: python server.py)");
+                        setTimeout(() => btn.innerText = originalText, 3000);
+                    }
+                });
+            });
+
+            function updatePayloadBar() {
+                const count = selectedMessages.size;
+                const bar = document.getElementById('payload-bar');
+                document.getElementById('selected-count').innerText = count;
+                if (count > 0) bar.classList.remove('hidden');
+                else bar.classList.add('hidden');
+            }
+
+            function toggleSelection(item) {
+                if (selectedMessages.has(item)) selectedMessages.delete(item);
+                else selectedMessages.add(item);
+                updatePayloadBar();
+                // Optimization: Instead of full re-render, we could just update class, 
+                // but full re-render of current view is safer for consistency for now.
+                renderChatConsole(allChatItems);
+            }
+
+            function renderChatConsole(items, append = false) {
+                const container = document.getElementById('chat-console');
+
+                if (!append) {
+                    container.innerHTML = '';
+                    allChatItems = items;
+                    displayedCount = 0;
+                    container.scrollTop = 0;
+                    // BUG FIX: Do NOT clear selectedMessages here. 
+                    // We want selections to persist even if we search/filter (shopping cart behavior).
+                    // Only manual clear clears it.
+                }
+
+                const nextBatch = allChatItems.slice(displayedCount, displayedCount + CHAT_BATCH_SIZE);
+
+                nextBatch.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = `flex gap-2 text-xs font-mono py-1 border-b border-white/5 hover:bg-white/5 cursor-pointer transition-colors ${selectedMessages.has(item) ? 'bg-twitch-purple/20 hover:bg-twitch-purple/30' : ''}`;
+
+                    let color = "text-white/70";
+                    if (item.sentimentScore > 0.3) color = "text-neonGreen";
+                    else if (item.sentimentScore < -0.3) color = "text-neonRed";
+
+                    const isChecked = selectedMessages.has(item);
+
+                    div.innerHTML = `
+                        <div class="pl-2 pr-1 flex items-center justify-center shrink-0 w-8 h-full pointer-events-auto checkbox-trigger">
+                             <div class="w-3 h-3 border border-white/30 rounded-sm flex items-center justify-center ${isChecked ? 'bg-cyber-cyan border-cyber-cyan' : ''} pointer-events-none">
+                                ${isChecked ? '<span class="text-black text-[8px] font-bold">✓</span>' : ''}
+                             </div>
+                        </div>
+                        <span class="text-twitch-purple w-24 shrink-0 truncate text-right border-r border-white/10 pr-2 select-none pointer-events-none">${item.user_name || 'anon'}</span>
+                        <span class="text-gray-500 w-12 shrink-0 select-none pointer-events-none">[${formatTime(item.time)}]</span>
+                        <span class="truncate flex-1 ${color} pointer-events-none">${item.message}</span>
+                   `;
+
+                    div.onclick = (e) => {
+                        // Robust check: Did they click the checkbox container?
+                        if (e.target.classList.contains('checkbox-trigger') || e.target.closest('.checkbox-trigger') || e.shiftKey) {
+                            e.stopPropagation();
+                            toggleSelection(item);
+                        } else {
+                            showMessageModal(item.message, item.user_name, item.sentimentScore);
+                        }
+                    };
+
+                    // Right click to select?
+                    div.oncontextmenu = (e) => {
+                        e.preventDefault();
+                        toggleSelection(item);
+                    };
+
+                    container.appendChild(div);
+                });
+
+                displayedCount += nextBatch.length;
+
+                // Sentinel for infinite scroll
+                const oldSentinel = document.getElementById('scroll-sentinel');
+                if (oldSentinel) oldSentinel.remove();
+
+                if (displayedCount < allChatItems.length) {
+                    const sentinel = document.createElement('div');
+                    sentinel.id = 'scroll-sentinel';
+                    sentinel.className = "text-center text-white/20 text-[10px] py-4";
+                    sentinel.innerText = `... LOADING MORE ...`;
+                    container.appendChild(sentinel);
+
+                    // Simple IntersectionObserver or Scroll check could go here,
+                    // but for simplicity we'll just use the container's scroll event.
+                }
+            }
+
+            // Infinite Scroll Listener
+            document.getElementById('chat-console').addEventListener('scroll', (e) => {
+                const container = e.target;
+                if ((container.scrollTop + container.clientHeight) >= (container.scrollHeight - 50)) {
+                    // Near bottom
+                    if (displayedCount < allChatItems.length) {
+                        renderChatConsole([], true); // Append mode
+                    }
+                }
+            });
+
+            function formatTime(seconds) {
+                if (!seconds) return "00:00";
+                const m = Math.floor(seconds / 60);
+                const s = Math.floor(seconds % 60);
+                return `${m}:${s < 10 ? '0' + s : s}`;
+            }
+
+            function showMessageModal(msg, user, score) {
+                document.getElementById('msg-modal').classList.remove('hidden');
+                document.getElementById('modal-msg-text').innerText = `"${msg}"`;
+                document.getElementById('modal-msg-user').innerText = `@${user || 'anon'}`;
+
+                const sEl = document.getElementById('modal-msg-score');
+                sEl.innerText = score.toFixed(4);
+                if (score > 0) sEl.className = "font-mono font-bold text-neonGreen";
+                else if (score < 0) sEl.className = "font-mono font-bold text-neonRed";
+                else sEl.className = "font-mono font-bold text-white";
+
+                // Analysis again for tokens
+                const analysis = analyzeSentiment(msg);
+                const tokenContainer = document.getElementById('modal-msg-tokens');
+                tokenContainer.innerHTML = '';
+
+                if (analysis.words.length === 0) {
+                    tokenContainer.innerHTML = '<span class="text-white/20 text-xs italic">No sentiment tokens detected. Score is 0.</span>';
+                } else {
+                    analysis.words.forEach(w => {
+                        const badge = document.createElement('div');
+                        badge.className = `px-2 py-1 rounded text-[10px] font-mono font-bold border ${w.score > 0 ? 'bg-neonGreen/10 border-neonGreen text-neonGreen' : 'bg-neonRed/10 border-neonRed text-neonRed'}`;
+                        badge.innerText = `${w.word}: ${w.score}`;
+                        tokenContainer.appendChild(badge);
+                    });
+                }
+            }
+
+            function renderChart(labels, data, buckets = null) {
+                const ctx = document.getElementById('sentimentChart').getContext('2d');
+                if (myChart) myChart.destroy();
+
+                const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+                gradient.addColorStop(0, 'rgba(145, 70, 255, 0.2)');
+                gradient.addColorStop(1, 'rgba(145, 70, 255, 0.0)');
+
+                myChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Chat Sentiment',
+                            data: data,
+                            borderColor: '#00F0FF',
+                            backgroundColor: gradient,
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            pointHoverRadius: 6,
+                            pointHoverBackgroundColor: '#FFFFFF',
+                            pointHoverBorderColor: '#00F0FF',
+                            tension: 0.2,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        onClick: (e) => {
+                            // Click Handler
+                            const points = myChart.getElementsAtEventForMode(e, 'nearest', { intersect: false }, true);
+                            if (points.length) {
+                                const firstPoint = points[0];
+                                const label = myChart.data.labels[firstPoint.index]; // e.g. "5m"
+                                const minute = parseInt(label.replace('m', ''));
+
+                                // Filter Console
+                                if (loadedCSVData && !isNaN(minute)) {
+                                    // Filter logs where time is within that minute (minute * 60 to (minute+1)*60)
+                                    const start = minute * 60;
+                                    const end = start + 60;
+                                    const relevant = loadedCSVData.filter(r => {
+                                        const t = parseInt(r.time);
+                                        return t >= start && t < end;
+                                    });
+
+                                    renderChatConsole(relevant);
+
+                                    // Show Reset Button
+                                    document.getElementById('chat-search').value = `[TIME_FILTER: ${label}]`;
+                                    document.getElementById('reset-filter-btn').classList.remove('hidden');
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { display: false },
+                            y: {
+                                beginAtZero: false, min: -1, max: 1,
+                                grid: { color: 'rgba(255, 255, 255, 0.03)', borderDash: [5, 5] },
+                                ticks: { color: 'rgba(255,255,255,0.3)', font: { family: 'JetBrains Mono', size: 10 } }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: 'rgba(14, 11, 22, 0.95)',
+                                titleColor: '#00F0FF',
+                                bodyColor: '#A0A0A0',
+                                borderColor: '#00F0FF',
+                                borderWidth: 1,
+                                displayColors: false,
+                                titleFont: { family: 'JetBrains Mono' },
+                                bodyFont: { family: 'JetBrains Mono' },
+                                padding: 10, cornerRadius: 2,
+                                callbacks: {
+                                    title: (ctx) => `TIME: ${ctx[0].label}`,
+                                    label: (ctx) => `SENTIMENT: ${ctx.parsed.y.toFixed(3)}`
+                                }
+                            }
+                        },
+                        interaction: { intersect: false, mode: 'index' },
+                    }
+                });
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                if (window.CommandPalette) new window.CommandPalette();
+                if (window.AudioSystem) window.audioSystem = new window.AudioSystem();
+                init();
+            });
+        </script>
+</body>
+
+</html>

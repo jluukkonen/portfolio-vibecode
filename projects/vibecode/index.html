@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibecode Experiments | Joonas Luukkonen</title>
+    <meta name="description" content="Experimental coding playground. Cyberpunk aesthetics and raw JavaScript demos." />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Vibecode Experiments | Joonas Luukkonen" />
+    <meta property="og:description"
+        content="Experimental coding playground. Cyberpunk aesthetics and raw JavaScript demos." />
+    <meta property="og:image" content="https://joonasluukkonen.fi/assets/images/preview-vibecode.png" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepNavy: '#02040a',
+                        glassBlack: 'rgba(5, 10, 20, 0.7)',
+                        neonBlue: '#00f3ff',
+                        neonPurple: '#bc13fe',
+                        neonGreen: '#0aff68',
+                        offWhite: '#e2e8f0',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #02040a;
+            color: #e2e8f0;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .grid-bg {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+    </style>
+</head>
+
+<body class="min-h-[100dvh] relative overflow-x-hidden selection:bg-neonBlue/30 selection:text-white">
+
+    <!-- Background Grid -->
+    <div class="fixed inset-0 grid-bg pointer-events-none z-0"></div>
+    <div class="fixed inset-0 bg-gradient-to-b from-transparent via-deepNavy/80 to-deepNavy pointer-events-none z-0">
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-6 mix-blend-difference text-white">
+        <a href="../../index.html" class="flex items-center gap-2 group w-fit">
+            <span class="font-mono text-neonBlue group-hover:-translate-x-1 transition-transform">←</span>
+            <span class="font-display tracking-widest text-sm">RETURN_ROOT</span>
+        </a>
+    </nav>
+
+    <main class="relative z-10 pt-32 px-6 md:px-12 max-w-7xl mx-auto pb-24">
+
+        <!-- Header -->
+        <header class="mb-24 relative">
+            <!-- Tesseract Container -->
+            <div id="tesseract-canvas"
+                class="absolute -top-20 -right-20 md:right-0 w-64 h-64 md:w-96 md:h-96 opacity-50 pointer-events-none mix-blend-screen z-0">
+            </div>
+
+            <h1 class="text-6xl md:text-8xl font-display font-bold mb-6 tracking-tighter text-white relative z-10">
+                VIBECODE<br>
+                <span class="text-neonBlue drop-shadow-[0_0_15px_rgba(0,243,255,0.4)]">LABS<span
+                        class="cursor-blink text-white">_</span></span>
+            </h1>
+            <div class="flex flex-col md:flex-row gap-8 md:items-end justify-between border-t border-white/10 pt-8">
+                <p class="max-w-xl text-lg text-white/60 font-light leading-relaxed">
+                    A collection of experimental interfaces, AI-augmented workflows, and digital artifacts born from the
+                    intersection of design and code.
+                </p>
+                <div
+                    class="font-mono text-xs text-neonBlue/80 bg-neonBlue/5 px-4 py-2 rounded border border-neonBlue/20">
+                    <span class="text-neonBlue">●</span> SYSTEM_STATUS: ONLINE<br>
+                    LOC: /PROJECTS/VIBECODE
+                </div>
+            </div>
+        </header>
+
+        <!-- Project Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- Card 1: Sentiment Lab (Hero) -->
+            <a href="../../essays/sentiment/index.html"
+                class="glass rounded-2xl p-8 group relative overflow-hidden md:col-span-2 min-h-[400px] flex flex-col justify-end">
+                <div
+                    class="absolute inset-0 bg-gradient-to-br from-neonPurple/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                </div>
+                <!-- Abstract UI Decoration -->
+                <div
+                    class="absolute top-8 right-8 font-mono text-xs text-neonPurple border border-neonPurple/30 px-2 py-1 rounded-full">
+                    v2.5_DEPLOYED</div>
+
+                <div class="relative z-10">
+                    <h2 class="text-4xl font-display font-bold mb-4 group-hover:text-neonPurple transition-colors">
+                        Sentiment_Satellite // <span class="text-white/40">Lab</span></h2>
+                    <p class="text-white/60 max-w-2xl text-lg mb-8">
+                        A full-stack analysis workstation coupling a local static frontend with a cloud-based Gemini 2.5
+                        backend. Features real-time toxicity detection, "Shop" selection UI, and secure API bridging.
+                    </p>
+                    <div class="flex gap-4">
+                        <span
+                            class="font-mono text-xs bg-white/5 px-3 py-1.5 rounded text-white/80">Python/FastAPI</span>
+                        <span class="font-mono text-xs bg-white/5 px-3 py-1.5 rounded text-white/80">Gemini 2.5
+                            Pro</span>
+                        <span class="font-mono text-xs bg-white/5 px-3 py-1.5 rounded text-white/80">Render Cloud</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Card 2: Corpus Forge -->
+            <a href="corpus-forge/index.html"
+                class="glass rounded-2xl p-8 group relative overflow-hidden md:col-span-2 min-h-[300px] flex flex-col justify-between hover:border-neonGreen/50 transition-colors duration-300">
+                <div
+                    class="absolute inset-0 bg-gradient-to-br from-neonGreen/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                </div>
+
+                <div class="flex justify-between items-start z-10">
+                    <div class="font-mono text-xs text-neonGreen border border-neonGreen/30 px-2 py-1 rounded-full">
+                        v1.0_ONLINE
+                    </div>
+                    <span class="text-3xl">⚒️</span>
+                </div>
+
+                <div class="relative z-10 mt-8">
+                    <h2 class="text-3xl font-display font-bold mb-2 group-hover:text-neonGreen transition-colors">
+                        Corpus_Forge // <span class="text-white/40">Toolkit</span>
+                    </h2>
+                    <p class="text-white/60 max-w-2xl mb-6">
+                        A browser-based mining suite for linguistic data. Extracts subtitles and massive comment threads
+                        directly from the YouTube Data API for corpus analysis. Zero backend required.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="font-mono text-xs bg-white/5 px-2 py-1 rounded text-white/80">Vanilla JS</span>
+                        <span class="font-mono text-xs bg-white/5 px-2 py-1 rounded text-white/80">YouTube Data
+                            API</span>
+                        <span class="font-mono text-xs bg-white/5 px-2 py-1 rounded text-white/80">Client-Side</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Card 3: System Override -->
+            <a href="https://bit-exe.itch.io" target="_blank"
+                class="glass rounded-2xl p-8 group relative overflow-hidden md:col-span-2 min-h-[350px] flex flex-col justify-between hover:border-white/20 transition-colors duration-300">
+                <div
+                    class="absolute inset-0 bg-gradient-to-br from-neonBlue/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                </div>
+
+                <div class="flex justify-between items-start z-10">
+                    <div class="font-mono text-xs text-neonBlue border border-neonBlue/30 px-2 py-1 rounded-full">
+                        ACTIVE_DEV
+                    </div>
+                    <span class="text-3xl">🐰</span>
+                </div>
+
+                <div class="relative z-10 mt-8">
+                    <h2 class="text-3xl font-display font-bold mb-2 group-hover:text-neonBlue transition-colors">
+                        System_Override // <span class="text-white/40">Game</span>
+                    </h2>
+                    <p class="text-white/60 max-w-2xl mb-6">
+                        A browser-based automation puzzle game. Write real Python code to control a "Bit" (Cyber-Bunny)
+                        to clear static fields using entropy loops. Features a custom WebAssembly Python runtime.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="font-mono text-xs bg-white/5 px-2 py-1 rounded text-white/80">Pyodide (WASM)</span>
+                        <span class="font-mono text-xs bg-white/5 px-2 py-1 rounded text-white/80">Three.js</span>
+                        <span class="font-mono text-xs bg-white/5 px-2 py-1 rounded text-white/80">Cyberpunk</span>
+                    </div>
+                </div>
+            </a>
+
+        </div>
+
+    </main>
+
+    <!-- Command Palette Script (Inlined for simplicity in this Hub) -->
+    <!-- Command Palette Script -->
+    <script src="../../assets/js/command-palette.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize Command Palette
+            if (window.CommandPalette) new window.CommandPalette();
+
+            // --- Tesseract Implementation ---
+            const container = document.getElementById('tesseract-canvas');
+            if (!container) return;
+
+            // 1. Scene
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            // 2. The Tesseract (Nested Cubes)
+            const tesseractGroup = new THREE.Group();
+            scene.add(tesseractGroup);
+
+            function createWireframeCube(size, color) {
+                const geometry = new THREE.BoxGeometry(size, size, size);
+                const wireframe = new THREE.WireframeGeometry(geometry);
+                const line = new THREE.LineSegments(wireframe);
+                line.material.depthTest = false;
+                line.material.opacity = 0.8;
+                line.material.transparent = true;
+                line.material.color = new THREE.Color(color);
+                return line;
+            }
+
+            // Outer (Cyan)
+            const cube1 = createWireframeCube(2.4, 0x00f3ff);
+            tesseractGroup.add(cube1);
+
+            // Middle (Purple)
+            const cube2 = createWireframeCube(1.6, 0xbc13fe);
+            tesseractGroup.add(cube2);
+
+            // Inner (Green)
+            const cube3 = createWireframeCube(0.8, 0x0aff68);
+            tesseractGroup.add(cube3);
+
+            // Add some Floating 'Data Particles'
+            const particlesGeo = new THREE.BufferGeometry();
+            const particleCount = 20;
+            const posArray = new Float32Array(particleCount * 3);
+            for (let i = 0; i < particleCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 4;
+            }
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const particlesMat = new THREE.PointsMaterial({ size: 0.05, color: 0xffffff });
+            const particles = new THREE.Points(particlesGeo, particlesMat);
+            tesseractGroup.add(particles);
+
+            camera.position.z = 4;
+
+            // 3. Animation Logic
+            let baseSpeed = 0.005;
+            let targetSpeed = 0.005;
+            let currentSpeed = 0.005;
+
+            // Listeners for Speed Boost
+            // Scroll Speed
+            window.addEventListener('scroll', () => {
+                targetSpeed = 0.05 + (window.scrollY * 0.0001); // Boost on scroll
+                clearTimeout(window.scrollTimeout);
+                window.scrollTimeout = setTimeout(() => targetSpeed = 0.005, 100);
+            });
+
+            // Card Hover Speed
+            document.querySelectorAll('.glass').forEach(card => {
+                card.addEventListener('mouseenter', () => targetSpeed = 0.03); // Fast spin on hover
+                card.addEventListener('mouseleave', () => targetSpeed = 0.005);
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                // Smoothly lerp speed
+                currentSpeed += (targetSpeed - currentSpeed) * 0.1;
+
+                // Rotate Group
+                tesseractGroup.rotation.x += currentSpeed;
+                tesseractGroup.rotation.y += currentSpeed * 0.5;
+
+                // Rotate inner cubes relative to group for complexity
+                cube1.rotation.y += 0.002;
+                cube2.rotation.x -= 0.003;
+                cube3.rotation.z += 0.01;
+
+                // Pulse Size
+                const scale = 1 + Math.sin(Date.now() * 0.002) * 0.05;
+                tesseractGroup.scale.set(scale, scale, scale);
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Resize
+            window.addEventListener('resize', () => {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                renderer.setSize(w, h);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+            });
+
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WTC: Finding Confidence</title>
+  <meta name="description"
+    content="A visualization of Willingness to Communicate (WTC) in a Japanese English learner." />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Finding Confidence | Joonas Luukkonen" />
+  <meta property="og:description"
+    content="A visualization of Willingness to Communicate (WTC) in a Japanese English learner." />
+  <meta property="og:image" content="https://joonasluukkonen.fi/assets/images/preview-confidence.png" />
+  <meta property="twitter:card" content="summary_large_image" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+    rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            'paper-bg': '#fdfbf7',
+            'ink-black': '#1a1a1a',
+            'soft-blue': '#e0e7ff',
+            'deep-blue': '#312e81',
+            'accent-gold': '#d4a373'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #fdfbf7;
+      color: #1a1a1a;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #c7c7c7;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a8a8a8;
+    }
+  </style>
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Vibe Systems -->
+  <script src="../../assets/js/command-palette.js"></script>
+  <script src="../../assets/js/audio-system.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.CommandPalette) new window.CommandPalette();
+      if (window.AudioSystem) window.audioSystem = new window.AudioSystem();
+    });
+  </script>
+</head>
+
+<body class="relative min-h-screen w-full overflow-x-hidden text-ink-black selection:bg-indigo-100">
+
+  <!-- 3D Background Container -->
+  <div id="canvas-container" class="fixed inset-0 z-0 pointer-events-none w-full h-full"></div>
+
+  <!-- Scroll Progress Bar -->
+  <div class="fixed top-0 left-0 h-1 bg-indigo-600 z-50 transition-all duration-100 ease-out" id="scroll-progress"
+    style="width: 0%"></div>
+
+  <!-- Sticky Back Button -->
+  <a href="../../essays.html"
+    class="fixed top-8 left-8 z-50 font-sans text-sm font-bold text-indigo-600 hover:text-indigo-800 no-underline bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full border border-stone-200 shadow-sm transition-all hover:scale-105">
+    ← Back
+  </a>
+
+  <!-- Hero Section -->
+  <header class="relative z-10 min-h-[100dvh] flex flex-col justify-center items-center px-6 text-center">
+    <div class="max-w-4xl animate-fade-in-up">
+      <p class="font-sans text-indigo-600 tracking-widest uppercase text-xs md:text-sm mb-4 font-semibold">
+        Learner Interview
+      </p>
+      <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl font-bold text-deep-blue mb-6 leading-tight">
+        Finding the <br>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">Confidence</span> to
+        Speak
+      </h1>
+      <h2 class="font-serif text-xl md:text-3xl text-gray-600 italic mb-12 max-w-2xl mx-auto">
+        Willingness to Communicate in a Japanese English Learner
+      </h2>
+      <div class="flex flex-col items-center space-y-2">
+        <div class="h-px w-20 bg-gray-300 mb-2"></div>
+        <p class="font-sans text-sm font-medium text-gray-500 uppercase tracking-widest">
+          By Joonas Luukkonen
+        </p>
+      </div>
+    </div>
+    <div class="absolute bottom-12 animate-bounce">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        class="w-6 h-6 text-gray-400">
+        <path d="M12 5v14M19 12l-7 7-7-7" />
+      </svg>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 max-w-4xl mx-auto px-6 pb-24 space-y-32">
+
+    <!-- Introduction -->
+    <section id="intro" class="pt-12">
+      <div class="flex flex-col md:flex-row gap-12 items-start">
+        <div class="flex-1">
+          <span class="font-sans text-9xl float-left mr-4 -mt-4 text-indigo-200 font-bold leading-none">T</span>
+          <p class="font-serif text-xl md:text-2xl leading-relaxed text-gray-800">
+            Although many Japanese learners achieve solid grammatical knowledge, they often hesitate to speak English in
+            real situations.
+            This phenomenon, noted widely in research, persists despite the Ministry of Education's emphasis on
+            communication skills.
+            The classroom culture remains teacher-centred, potentially inhibiting spontaneous speaking. This report
+            explores "Willingness to Communicate" (WTC)
+            as a key factor shaping how learners use English beyond formal lessons.
+          </p>
+        </div>
+        <div class="w-full md:w-1/3 border-t border-b border-gray-200 py-6">
+          <h3 class="font-sans text-xs uppercase tracking-widest text-gray-400 mb-4">Key Themes</h3>
+          <ul class="space-y-4">
+            <li class="flex items-center gap-3 text-sm font-medium text-gray-700">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="text-indigo-500">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg> Spontaneous Speaking
+            </li>
+            <li class="flex items-center gap-3 text-sm font-medium text-gray-700">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="text-indigo-500">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg> Classroom Culture
+            </li>
+            <li class="flex items-center gap-3 text-sm font-medium text-gray-700">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="text-indigo-500">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg> International Posture
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Theoretical Background -->
+    <section id="theory" class="relative">
+      <div
+        class="absolute -left-20 top-0 text-[10rem] text-gray-100 font-serif font-bold -z-10 select-none hidden lg:block">
+        WTC
+      </div>
+      <h3 class="font-sans text-sm font-bold uppercase tracking-widest text-indigo-600 mb-8">Theoretical Background</h3>
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="col-span-2">
+          <p class="font-serif text-lg text-gray-700 mb-8 leading-relaxed max-w-2xl">
+            Willingness to Communicate (WTC) is defined as "the probability of engaging in communication when free to
+            choose to do so" (MacIntyre et al., 1998).
+            It depends on situational factors and enduring traits like motivation and self-confidence.
+            <br><br>
+            Bandura's (1997) concept of "Self-Efficacy"—belief in one's ability to act effectively—plays a crucial role.
+            <br><br>
+            In the Japanese context, Yashima (2002) introduced "International Posture": an openness toward other
+            cultures and global communication,
+            which drives motivation often more than simple instrumental goals like passing exams.
+          </p>
+        </div>
+
+        <!-- Article Cards -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+          <h4 class="font-serif text-xl font-bold text-gray-900 mb-2">Willingness to Communicate</h4>
+          <p class="font-sans text-sm text-gray-600 leading-relaxed">The probability of engaging in communication when
+            free to choose to do so. A mix of situational context and trait-like endurance.</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+          <h4 class="font-serif text-xl font-bold text-gray-900 mb-2">International Posture</h4>
+          <p class="font-sans text-sm text-gray-600 leading-relaxed">An attitude of openness toward other cultures. In
+            Japan, this often drives motivation more effectively than purely instrumental goals.</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+          <h4 class="font-serif text-xl font-bold text-gray-900 mb-2">Self-Efficacy</h4>
+          <p class="font-sans text-sm text-gray-600 leading-relaxed">Echoing Bandura (1997), this is the belief in one's
+            own ability to act effectively. It combines perceived competence with low anxiety.</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+          <h4 class="font-serif text-xl font-bold text-gray-900 mb-2">Integrative Motivation</h4>
+          <p class="font-sans text-sm text-gray-600 leading-relaxed">The desire to interact with and become like members
+            of the target language community, contrasting with instrumental motivation (study/work).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quote Break -->
+    <section class="py-12">
+      <blockquote class="text-center font-serif text-2xl md:text-4xl italic text-deep-blue leading-tight">
+        "Japanese learners often see the teacher as an authority rather than a facilitator... this reticence may reduce
+        opportunities for authentic communication."
+        <footer class="text-sm font-sans mt-6 text-gray-500 not-italic uppercase tracking-widest">— Rushton (2011)
+        </footer>
+      </blockquote>
+    </section>
+
+    <!-- Findings & Data -->
+    <section id="findings">
+      <h3 class="font-sans text-sm font-bold uppercase tracking-widest text-indigo-600 mb-4">Research Findings</h3>
+      <h2 class="font-serif text-3xl md:text-4xl font-bold text-gray-900 mb-8">The Confidence Gap</h2>
+
+      <div class="flex flex-col lg:flex-row gap-12 items-center">
+        <div class="w-full lg:w-1/2">
+          <p class="font-serif text-lg text-gray-700 mb-6 leading-relaxed">
+            The interviewee reported high confidence (5/5) in using English outside the classroom, particularly when
+            communicating with foreigners.
+            However, this willingness dropped (3/5) inside the classroom. This sharp contrast suggests that
+            environmental factors—not just linguistic ability—
+            dictate the willingness to speak.
+          </p>
+          <p class="font-serif text-lg text-gray-700 leading-relaxed">
+            The "International Posture" was strong; the learner prioritized communicating with people from other
+            countries over mere school requirements.
+            While the interviewee showed little anxiety, the structure of the Japanese classroom creates a barrier.
+            Outside, where social interaction is natural, WTC thrives.
+          </p>
+        </div>
+        <div class="w-full lg:w-1/2 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <!-- Simple CSS Bar Chart -->
+          <h4 class="font-sans font-bold text-sm text-gray-500 mb-6 uppercase tracking-wider text-center">Self-Reported
+            Confidence Levels</h4>
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                <span>Want to communicate (Global)</span>
+                <span>5/5</span>
+              </div>
+              <div class="w-full bg-gray-100 rounded-full h-2.5">
+                <div class="bg-indigo-600 h-2.5 rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                <span>Use English (Outside Class)</span>
+                <span>5/5</span>
+              </div>
+              <div class="w-full bg-gray-100 rounded-full h-2.5">
+                <div class="bg-indigo-600 h-2.5 rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                <span>Confidence (Express Opinion)</span>
+                <span>4/5</span>
+              </div>
+              <div class="w-full bg-gray-100 rounded-full h-2.5">
+                <div class="bg-indigo-400 h-2.5 rounded-full" style="width: 80%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                <span>Confidence (Introduction)</span>
+                <span>4/5</span>
+              </div>
+              <div class="w-full bg-gray-100 rounded-full h-2.5">
+                <div class="bg-indigo-400 h-2.5 rounded-full" style="width: 80%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                <span>Learning for School/Work</span>
+                <span>3/5</span>
+              </div>
+              <div class="w-full bg-gray-100 rounded-full h-2.5">
+                <div class="bg-indigo-200 h-2.5 rounded-full" style="width: 60%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                <span>Use English (In Class)</span>
+                <span>3/5</span>
+              </div>
+              <div class="w-full bg-gray-100 rounded-full h-2.5">
+                <div class="bg-indigo-200 h-2.5 rounded-full" style="width: 60%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Conclusion -->
+    <section id="conclusion" class="bg-white p-8 md:p-12 rounded-2xl shadow-xl border-t-4 border-indigo-600">
+      <div class="flex flex-col md:flex-row gap-8">
+        <div class="md:w-1/3">
+          <h3 class="font-serif text-3xl font-bold text-gray-900 mb-4">Conclusion</h3>
+          <div class="h-1 w-12 bg-indigo-600 mb-6"></div>
+          <p class="font-sans text-sm text-gray-500">
+            Motivation and self-confidence are crucial predictors of language use.
+          </p>
+        </div>
+        <div class="md:w-2/3">
+          <p class="font-serif text-lg text-gray-700 leading-relaxed mb-6">
+            The key limitation lies not in affective barriers like anxiety, but in the learning environment.
+            Japanese classrooms often emphasize accuracy and teacher authority, discouraging spontaneous interaction.
+            Encouraging a more supportive, participatory environment could help learners transfer their high external
+            confidence into the educational setting.
+          </p>
+          <div class="mt-8 p-4 bg-gray-50 rounded-lg">
+            <h4 class="font-sans font-bold text-sm text-gray-900 mb-2">Key Takeaway</h4>
+            <p class="font-sans text-sm text-gray-600 italic">
+              "Encouraging a more supportive and participatory classroom environment may help Japanese learners transfer
+              their confidence."
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="pt-12 border-t border-gray-200">
+      <h4 class="font-sans text-sm font-bold uppercase text-gray-400 mb-6">References</h4>
+      <ul class="space-y-3 font-sans text-xs text-gray-500">
+        <li>Bandura, A. (1997). <em>Self-efficacy: The exercise of control.</em> W. H. Freeman.</li>
+        <li>MacIntyre, P. D., et al. (1998). <em>Conceptualizing willingness to communicate in a L2...</em> The Modern
+          Language Journal.</li>
+        <li>Rushton, M. (2011). <em>Matching communicative language teaching to a Japanese EFL context...</em> The
+          Language Teacher.</li>
+        <li>Yashima, T. (2002). <em>Willingness to communicate in a second language: The Japanese EFL context.</em> The
+          Modern Language Journal.</li>
+      </ul>
+    </footer>
+
+  </main>
+
+  <!-- Scripts -->
+  <script>
+    // --- Scene Setup ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 5, 10);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // --- Lights ---
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0x4f46e5, 1);
+    dirLight.position.set(5, 10, 5);
+    scene.add(dirLight);
+
+    // --- Sound Wave Mesh (Plane with Sine Wave Displacement) ---
+    const geometry = new THREE.PlaneGeometry(20, 20, 64, 64);
+    const material = new THREE.MeshStandardMaterial({
+      color: 0x6366f1, // Indigo-500
+      wireframe: true,
+      transparent: true,
+      opacity: 0.15,
+      side: THREE.DoubleSide
+    });
+
+    const plane = new THREE.Mesh(geometry, material);
+    plane.rotation.x = -Math.PI / 2; // Lay flat
+    scene.add(plane);
+
+    // Store original positions for animation
+    const positionAttribute = geometry.attributes.position;
+    const originalPositions = positionAttribute.array.slice();
+
+    // --- Animation Loop ---
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Animate Waves
+      for (let i = 0; i < positionAttribute.count; i++) {
+        const x = originalPositions[i * 3];
+        const y = originalPositions[i * 3 + 1]; // This is actually Z in world space due to rotation
+
+        // Create a ripple/wave effect
+        // Z-coordinate in local space corresponds to height
+        const z = Math.sin(x * 0.5 + t) * Math.cos(y * 0.5 + t) * 1.5;
+
+        positionAttribute.setZ(i, z);
+      }
+      positionAttribute.needsUpdate = true;
+
+      // Gentle Rotation
+      plane.rotation.z = t * 0.05;
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // --- Resize Handler ---
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // --- Scroll Progress ---
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.body.scrollHeight - window.innerHeight;
+      const scrollPercent = (scrollTop / docHeight) * 100;
+      document.getElementById('scroll-progress').style.width = scrollPercent + '%';
+    });
+  </script>
+</body>
+
+</html>

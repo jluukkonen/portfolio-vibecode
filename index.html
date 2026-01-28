@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joonas Luukkonen | Creative Technologist</title>
+    <meta name="description"
+        content="Portfolio of Joonas Luukkonen. Creative Technologist exploring the intersection of AI, Language, and Design." />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Joonas Luukkonen | Creative Technologist" />
+    <meta property="og:description" content="Exploring the intersection of AI, Language, and Design." />
+    <meta property="og:image" content="https://joonasluukkonen.fi/assets/images/preview-home.png" />
+    <meta property="twitter:card" content="summary_large_image" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Zilla+Slab:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepNavy: '#050A14',
+                        vividAzure: '#2D8CFF',
+                        iceCyan: '#D0F0FF',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Zilla Slab', 'serif'],
+                    },
+                    animation: {
+                        'marquee': 'marquee 25s linear infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles */
+        body {
+            background-color: #050A14;
+            color: #D0F0FF;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Stronger Glass for Research Cards over images */
+        .glass-strong {
+            background: rgba(5, 10, 20, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Glitch Effect */
+        .glitch-hover {
+            position: relative;
+            display: inline-block;
+            /* Crucial for transform/glitch */
+        }
+
+        .glitch-hover:hover {
+            animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+            color: #bc13fe;
+            /* Neon Purple */
+        }
+
+        .glitch-hover:hover::before,
+        .glitch-hover:hover::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #02040a;
+            /* Hard Background to mask underlying text */
+            opacity: 0.8;
+        }
+
+        .glitch-hover:hover::before {
+            left: 2px;
+            text-shadow: -2px 0 #00f3ff;
+            clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+            /* Modern clip */
+            animation: glitch-anim 2s infinite linear alternate-reverse;
+        }
+
+        .glitch-hover:hover::after {
+            left: -2px;
+            text-shadow: -2px 0 #0aff68;
+            clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+            /* Modern clip */
+            animation: glitch-anim2 2s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% {
+                clip-path: inset(20% 0 80% 0);
+            }
+
+            20% {
+                clip-path: inset(60% 0 10% 0);
+            }
+
+            40% {
+                clip-path: inset(40% 0 50% 0);
+            }
+
+            60% {
+                clip-path: inset(80% 0 5% 0);
+            }
+
+            80% {
+                clip-path: inset(10% 0 70% 0);
+            }
+
+            100% {
+                clip-path: inset(30% 0 50% 0);
+            }
+        }
+
+        @keyframes glitch-anim2 {
+            0% {
+                clip-path: inset(10% 0 60% 0);
+            }
+
+            20% {
+                clip-path: inset(30% 0 20% 0);
+            }
+
+            40% {
+                clip-path: inset(10% 0 50% 0);
+            }
+
+            60% {
+                clip-path: inset(50% 0 30% 0);
+            }
+
+            80% {
+                clip-path: inset(10% 0 40% 0);
+            }
+
+            100% {
+                clip-path: inset(40% 0 10% 0);
+            }
+        }
+
+        @keyframes glitch-skew {
+            0% {
+                transform: skew(0deg);
+            }
+
+            20% {
+                transform: skew(-2deg);
+            }
+
+            40% {
+                transform: skew(2deg);
+            }
+
+            60% {
+                transform: skew(-1deg);
+            }
+
+            80% {
+                transform: skew(1deg);
+            }
+
+            100% {
+                transform: skew(0deg);
+            }
+        }
+
+        /* Gradient Text */
+        .clip-text {
+            background: linear-gradient(135deg, #D0F0FF 0%, #2D8CFF 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Parallax Background */
+        #parallax-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 120%;
+            background-image: url('assets/images/bg-texture.png');
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+            opacity: 0.4;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 3D Card Hover */
+        .project-card {
+            transition: transform 0.1s ease-out, box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .project-card:hover {
+            box-shadow: 0 20px 40px rgba(45, 140, 255, 0.15);
+            z-index: 10;
+        }
+
+        /* Marquee */
+        .marquee-container {
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+
+        /* Vertical Text for Nav */
+        .writing-vertical {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
+
+        /* Dynamic Background Layers */
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            transition: opacity 0.3s linear;
+            pointer-events: none;
+        }
+
+        /* Scanline Overlay (Refined) */
+        .scanlines {
+            background: linear-gradient(to bottom,
+                    rgba(18, 16, 16, 0) 50%,
+                    rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg,
+                    rgba(255, 0, 0, 0.06),
+                    rgba(0, 255, 0, 0.02),
+                    rgba(0, 0, 255, 0.06));
+            background-size: 100% 3px, 3px 100%;
+            z-index: 10;
+            /* Ensure it sits on top */
+        }
+
+        #bg-layer-indigo {
+            background: radial-gradient(circle at 20% 30%, rgba(75, 0, 130, 0.18) 0%, transparent 70%),
+                radial-gradient(circle at 80% 70%, rgba(45, 140, 255, 0.12) 0%, transparent 70%);
+            opacity: 1;
+        }
+
+        #bg-layer-gold {
+            background: radial-gradient(circle at 80% 30%, rgba(255, 191, 0, 0.15) 0%, transparent 70%),
+                radial-gradient(circle at 20% 80%, rgba(255, 140, 0, 0.12) 0%, transparent 70%);
+            opacity: 0;
+        }
+
+        /* Color Zone Gradients (Legacy - kept for reference or fallback, but unused in main flow) */
+        /* Color Zone Gradients (Legacy - kept for reference or fallback, but unused in main flow) */
+        .bg-flow-research {}
+
+        .bg-flow-projects {}
+
+        /* Project Card Hover Glows */
+        .hover-glow-indigo:hover .glass {
+            border-color: rgba(75, 0, 130, 0.6);
+            box-shadow: 0 20px 40px rgba(75, 0, 130, 0.2);
+        }
+
+        .hover-glow-blue:hover .glass {
+            border-color: rgba(0, 123, 255, 0.6);
+            box-shadow: 0 20px 40px rgba(0, 123, 255, 0.2);
+        }
+
+        .hover-glow-gold:hover .glass {
+            border-color: rgba(255, 191, 0, 0.6);
+            box-shadow: 0 20px 40px rgba(255, 191, 0, 0.2);
+        }
+
+        /* Override default hover shadow if needed */
+        .project-card:hover {
+            z-index: 10;
+        }
+
+        /* Mobile Layout Fixes */
+        @media (max-width: 768px) {
+            .hero-content {
+                top: 40% !important;
+                padding-bottom: 2rem;
+            }
+
+            .surname {
+                font-size: 3rem !important;
+                /* or 12vw */
+            }
+        }
+    </style>
+    <!-- Vibe Systems (Loaded as standard scripts for local file access) -->
+    <script src="assets/js/command-palette.js?v=4"></script>
+    <script src="assets/js/audio-system.js?v=4"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.CommandPalette) new window.CommandPalette();
+            // Audio System initializes UI button immediately, waits for user interaction
+            if (window.AudioSystem) window.audioSystem = new window.AudioSystem();
+        });
+    </script>
+
+    <style>
+        /* Boot Screen */
+        #boot-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #02040a;
+            z-index: 9999;
+            display: flex;
+            align-items: flex-end;
+            /* Terminal text at bottom like startup logs */
+            padding: 2rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: #00f3ff;
+        }
+
+        #boot-text {
+            border-left: 2px solid #00f3ff;
+            padding-left: 1rem;
+        }
+
+        .log-line {
+            opacity: 0;
+            animation: fadeIn 0.1s forwards;
+        }
+
+        .log-success {
+            color: #0aff68;
+        }
+
+        .log-warn {
+            color: #ffbf00;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-neon-blue/30 overflow-x-hidden">
+
+    <!-- Boot Sequence (Injected at top) -->
+    <div id="boot-screen" style="display: none;">
+        <div id="boot-text" class="text-xs md:text-sm leading-relaxed">
+            <!-- Logs injected by JS -->
+        </div>
+    </div>
+
+    <script>
+        // Boot Sequence Logic
+        (function () {
+            const hasBooted = sessionStorage.getItem('vibecode_booted');
+            const bootScreen = document.getElementById('boot-screen');
+            const bootText = document.getElementById('boot-text');
+
+            if (!hasBooted) {
+                // First visit: Show Boot Screen
+                bootScreen.style.display = 'flex';
+                document.body.style.overflow = 'hidden'; // Lock scroll
+
+                const logs = [
+                    { text: "> INITIALIZING_KERNEL...", delay: 100 },
+                    { text: "> MOUNTING_VIBE_CORE [OK]", delay: 400, type: 'success' },
+                    { text: "> LOADING_ASSETS... [OK]", delay: 800 },
+                    { text: "> ESTABLISHING_UPLINK... [SECURE]", delay: 1200, type: 'success' },
+                    { text: "> SYSTEM_READY.", delay: 1800 }
+                ];
+
+                let totalDelay = 0;
+
+                logs.forEach((log) => {
+                    setTimeout(() => {
+                        const p = document.createElement('div');
+                        p.className = `log-line mb-1 ${log.type === 'success' ? 'text-neonGreen' : 'text-iceCyan/80'}`;
+                        p.innerText = log.text;
+                        bootText.appendChild(p);
+                        window.scrollTo(0, 0); // Keep top
+                    }, log.delay);
+                    totalDelay = Math.max(totalDelay, log.delay);
+                });
+
+                // Fade Out
+                setTimeout(() => {
+                    bootScreen.style.transition = 'opacity 0.8s ease-out';
+                    bootScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        bootScreen.style.display = 'none';
+                        document.body.style.overflow = ''; // Unlock
+                        sessionStorage.setItem('vibecode_booted', 'true');
+                    }, 800);
+                }, totalDelay + 600); // Wait a bit after last log
+
+            } else {
+                // Already booted: Do nothing (screen is display:none by default via style tag or inline)
+            }
+        })();
+    </script>
+
+    <!-- Parallax Backdrop -->
+    <div id="parallax-bg"></div>
+
+    <!-- Dynamic Background Layers -->
+    <div id="bg-layer-indigo" class="bg-layer"></div>
+    <div id="bg-layer-gold" class="bg-layer"></div>
+
+    <!-- Hero Section (Product Showcase Layout) -->
+    <section class="relative h-screen w-full overflow-hidden">
+        <!-- Top Navigation -->
+        <nav class="absolute top-8 right-8 z-30 hidden md:flex gap-8">
+            <a href="#projects"
+                class="text-white/80 hover:text-white text-sm font-medium tracking-widest uppercase transition-colors">Projects</a>
+            <a href="essays.html"
+                class="text-white/80 hover:text-white text-sm font-medium tracking-widest uppercase transition-colors">Essays</a>
+            <a href="#about"
+                class="text-white/80 hover:text-white text-sm font-medium tracking-widest uppercase transition-colors">About</a>
+        </nav>
+        <!-- Video Background (Hardware Accelerated) -->
+        <div class="absolute inset-0 w-full h-full -z-10">
+            <video autoplay muted loop playsinline id="hero-media" poster="assets/images/bg-texture.png"
+                class="w-full h-full object-cover opacity-80">
+                <source src="assets/video/hero-morph.mp4" type="video/mp4">
+                <!-- Fallback if they only have webp -->
+                <source src="assets/video/hero-morph.webp" type="video/webp">
+            </video>
+            <!-- Dark Overlay -->
+            <div class="absolute inset-0 bg-deepNavy/40 mix-blend-multiply"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-deepNavy/80 via-transparent to-deepNavy/80"></div>
+        </div>
+
+        <!-- Left Overlay (Content Block) -->
+        <div
+            class="hero-content absolute top-1/2 left-[5%] -translate-y-1/2 w-[90%] md:w-[40%] z-20 flex flex-col items-start text-left reveal active">
+            <h2 class="font-sans font-light text-iceCyan/80 text-lg md:text-xl mb-2 tracking-widest uppercase">
+                University of Eastern Finland (Class of 2026)
+            </h2>
+            <h1
+                class="surname font-serif font-bold text-6xl md:text-[5rem] leading-none mb-2 text-white tracking-tight">
+                LUUKKONEN
+            </h1>
+            <h3 class="font-serif text-3xl md:text-4xl text-white/80 mb-6 tracking-wide">
+                Joonas
+            </h3>
+            <p class="font-sans text-iceCyan/70 text-lg leading-relaxed mb-10 max-w-md">
+                Exploring the intersection of Language, Cognition, and Technology. Majoring in English & Culture with
+                minors in Japanese, Data Science, and Computer Science.
+            </p>
+
+            <!-- Buttons Removed -->
+        </div>
+
+        <!-- Center Area (EMPTY) -->
+
+        <!-- Right Overlay (Removed) -->
+
+        <!-- Bottom Center (Social Icons) -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-8 z-20">
+            <a href="https://github.com/jluukkonen" target="_blank" rel="noopener noreferrer"
+                class="text-white/60 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill-rule="evenodd"
+                        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                        clip-rule="evenodd"></path>
+                </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/joonas-luukkonen-881b67334/" target="_blank" rel="noopener noreferrer"
+                class="text-white/60 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill-rule="evenodd"
+                        d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"
+                        clip-rule="evenodd"></path>
+                </svg>
+            </a>
+            <a href="#" class="text-white/60 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                    </path>
+                </svg>
+            </a>
+        </div>
+    </section>
+
+    <!-- Minimal Updates Section -->
+    <section class="relative z-20 mt-12 mb-24 px-6 md:px-12 max-w-2xl mx-auto">
+        <!-- Terminal Hint -->
+        <div
+            class="flex items-center justify-end gap-3 mb-4 opacity-50 hover:opacity-100 transition-opacity duration-300">
+            <span class="font-mono text-[10px] text-iceCyan tracking-widest uppercase">Navigate via System
+                Terminal</span>
+            <div class="flex gap-1">
+                <kbd
+                    class="font-mono text-[10px] bg-white/10 border border-white/20 rounded px-1.5 py-0.5 text-white shadow-sm">Cmd</kbd>
+                <kbd
+                    class="font-mono text-[10px] bg-white/10 border border-white/20 rounded px-1.5 py-0.5 text-white shadow-sm">K</kbd>
+            </div>
+        </div>
+
+        <div class="glass p-6 rounded-xl border-l-2 border-vividAzure/50 reveal">
+            <h3 class="font-mono text-xs text-vividAzure uppercase tracking-widest mb-6 flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-vividAzure animate-pulse"></span>
+                System Log
+            </h3>
+
+            <div class="space-y-4 font-mono text-sm">
+                <!-- Update Item 0 (New) -->
+                <div class="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-8 group">
+                    <span class="text-iceCyan/40 whitespace-nowrap text-xs">2025-12-06</span>
+                    <a href="essays/sentiment/index.html"
+                        class="text-iceCyan/80 group-hover:text-white transition-colors flex-1 border-b border-white/5 group-hover:border-vividAzure/50 pb-1">
+                        > SYSTEM: Sentiment Lab online. Satellite uplink established [Gemini 2.5]. <span
+                            class="text-xs text-vividAzure ml-2">[NEW]</span>
+                    </a>
+                </div>
+                <!-- Update Item 1 -->
+                <div class="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-8 group">
+                    <span class="text-iceCyan/40 whitespace-nowrap text-xs">2025-12-05</span>
+                    <a href="essays/genai-self-efficacy/index.html"
+                        class="text-iceCyan/80 group-hover:text-white transition-colors flex-1 border-b border-white/5 group-hover:border-vividAzure/50 pb-1">
+                        pub: "GenAI & Self-Efficacy" <span class="text-xs text-vividAzure ml-2">[NEW]</span>
+                    </a>
+                </div>
+
+                <!-- Update Item 2 -->
+                <div class="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-8 group">
+                    <span class="text-iceCyan/40 whitespace-nowrap text-xs">2025-12-04</span>
+                    <a href="projects/r-bit/index.html"
+                        class="text-iceCyan/80 group-hover:text-white transition-colors flex-1 border-b border-white/5 group-hover:border-vividAzure/50 pb-1">
+                        update: R-bit Concept Redesign <span class="text-xs text-vividAzure ml-2">[NEW]</span>
+                    </a>
+                </div>
+
+                <!-- Update Item 3 -->
+                <div class="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-8 group">
+                    <span class="text-iceCyan/40 whitespace-nowrap text-xs">2025-12-03</span>
+                    <span class="text-iceCyan/60 flex-1 border-b border-white/5 pb-1 cursor-default">
+                        deploy: Portfolio V3 Launch
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section (Replaces Research) -->
+    <section id="about" class="py-32 px-6 md:px-12 lg:px-24 max-w-7xl mx-auto relative z-10 rounded-3xl my-20">
+        <div class="flex flex-col md:flex-row items-center gap-12 reveal">
+            <div class="w-full md:w-1/2">
+                <div class="glass-strong p-8 md:p-12 rounded-2xl relative overflow-hidden group">
+                    <div
+                        class="absolute top-0 left-0 w-1 h-full bg-vividAzure/50 transform scale-y-0 group-hover:scale-y-100 transition-transform duration-500">
+                    </div>
+                    <h3 class="font-serif text-3xl md:text-4xl text-white mb-6">Bridging Humanities & Data Science</h3>
+                    <p class="font-sans text-iceCyan/70 leading-relaxed text-lg relative z-10">
+                        I study English and Culture at the University of Eastern Finland. My work focuses on the
+                        intersection of language, cognition, and technology—especially cognitive linguistics, digital
+                        humanities, NLP, sentiment analysis, metaphor research, and cross-cultural discourse. I aim to
+                        apply computational tools to understand communication, meaning, and culture.
+                    </p>
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 flex justify-center">
+                <div
+                    class="w-full aspect-video rounded-2xl overflow-hidden relative shadow-2xl border border-white/5 group">
+                    <img src="assets/images/research-cognitive.png" alt="Cognitive Linguistics"
+                        class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+                    <div
+                        class="absolute inset-0 bg-deepNavy/20 group-hover:bg-transparent transition-colors duration-500">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Studies Section (New) -->
+    <section id="studies" class="py-20 px-6 md:px-12 max-w-8xl mx-auto relative z-10">
+        <h2 class="font-serif text-4xl md:text-5xl text-center mb-20 reveal"><span
+                class="border-b border-vividAzure/30 pb-4">Essays</span></h2>
+
+        <div class="flex justify-center reveal gap-8 flex-wrap">
+            <!-- Essays Card -->
+            <a href="essays.html" class="project-card group cursor-pointer w-full md:w-1/3 block hover-glow-indigo">
+                <div class="glass rounded-xl overflow-hidden h-full flex flex-col">
+                    <div class="relative h-64 overflow-hidden">
+                        <!-- 3D Canvas Container -->
+                        <div id="essays-canvas-container" class="w-full h-full"></div>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col justify-end relative">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepNavy/90 to-transparent opacity-50"></div>
+                        <div class="relative z-10">
+                            <h3
+                                class="font-serif text-2xl text-white mb-2 group-hover:text-vividAzure transition-colors">
+                                University</h3>
+                            <p class="font-sans text-sm text-iceCyan/60 mb-4">A collection of academic writings,
+                                thoughts, and research notes.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Writing</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Research</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Thoughts</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            </a>
+
+            <!-- Game Dev Card -->
+            <a href="game-dev.html" class="project-card group cursor-pointer w-full md:w-1/3 block hover-glow-gold">
+                <div class="glass rounded-xl overflow-hidden h-full flex flex-col">
+                    <div class="relative h-64 overflow-hidden">
+                        <!-- 3D Canvas Container -->
+                        <div id="gamedev-canvas-container" class="w-full h-full"></div>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col justify-end relative">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepNavy/90 to-transparent opacity-50"></div>
+                        <div class="relative z-10">
+                            <h3
+                                class="font-serif text-2xl text-white mb-2 group-hover:text-vividAzure transition-colors">
+                                Game Dev</h3>
+                            <p class="font-sans text-sm text-iceCyan/60 mb-4">Interactive experiences, game jams, and
+                                design experiments.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Unity</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">C#</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Design</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Project Gallery -->
+    <section id="projects" class="py-20 px-6 md:px-12 max-w-8xl mx-auto relative z-10 rounded-3xl">
+        <h2 class="font-serif text-4xl md:text-5xl text-center mb-20 reveal"><span
+                class="border-b border-vividAzure/30 pb-4">Currently Working On</span></h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12">
+
+            <!-- Card 1: Corpus Linguistics Research -->
+            <div class="project-card group reveal cursor-pointer hover-glow-indigo">
+                <div class="glass rounded-xl overflow-hidden h-full flex flex-col">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="assets/images/projects/project_corpus_research.png" alt="Corpus Linguistics Research"
+                            class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+                        <div
+                            class="absolute inset-0 bg-deepNavy/20 group-hover:bg-transparent transition-colors duration-300">
+                        </div>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col justify-end relative">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepNavy/90 to-transparent opacity-50"></div>
+                        <div class="relative z-10">
+                            <h3
+                                class="font-serif text-2xl text-white mb-2 group-hover:text-vividAzure transition-colors">
+                                Corpus Linguistics Research</h3>
+                            <p class="font-sans text-sm text-iceCyan/60 mb-4">Bachelor's thesis work analyzing
+                                large-scale text datasets to uncover linguistic patterns and semantic shifts.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Linguistics</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Research</span>
+                                <span class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">R</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Vibecode Portfolio -->
+            <!-- Link updated to the new Hub -->
+            <a href="projects/vibecode/index.html" class="project-card group reveal cursor-pointer hover-glow-purple"
+                style="transition-delay: 100ms;">
+                <div class="glass rounded-xl overflow-hidden h-full flex flex-col">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="assets/images/projects/project_vibecode_site.png" alt="Vibecode Portfolio"
+                            class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+
+                        <!-- NEW: Glitchy Code Overlay -->
+                        <div
+                            class="absolute inset-0 bg-deepNavy/20 group-hover:bg-deepNavy/0 transition-colors duration-300">
+                        </div>
+                        <!-- Scanlines: Now visible on hover -->
+                        <div
+                            class="absolute inset-0 scanlines opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                        </div>
+
+                        <!-- Floating 'Terminal' Badge -->
+                        <div
+                            class="absolute top-4 right-4 bg-black/60 backdrop-blur border border-white/10 px-3 py-1 rounded text-[10px] font-mono text-neonPurple opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                            >_ SYSTEM.READY
+                        </div>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col justify-end relative">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepNavy/90 to-transparent opacity-50"></div>
+                        <div class="relative z-10">
+                            <h3 class="font-serif text-2xl text-white mb-2 group-hover:text-neonPurple transition-colors glitch-hover"
+                                data-text="Vibecode Portfolio">
+                                Vibecode Portfolio</h3>
+                            <!-- Updated Description -->
+                            <p class="font-sans text-sm text-iceCyan/60 mb-4">A central workshop for "Vibe Coding"
+                                experiments. Features the Sentiment Satellite, custom AI tools, and the architectural
+                                components of this digital workspace.</p>
+                            <!-- Updated Tags -->
+                            <div class="flex flex-wrap gap-2">
+                                <span class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">AI
+                                    Experiments</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Tools</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Architecture</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Card 3: R-bit Concept -->
+            <a href="projects/r-bit/index.html" class="project-card group reveal cursor-pointer hover-glow-gold block"
+                style="transition-delay: 200ms;">
+                <div class="glass rounded-xl overflow-hidden h-full flex flex-col">
+                    <div class="relative h-64 overflow-hidden bg-cyber-gray">
+                        <!-- Layer 1: Blurred Background (Fills space) -->
+                        <img src="assets/images/projects/project_r_learning_app_v2.png" alt=""
+                            class="absolute inset-0 w-full h-full object-cover blur-xl opacity-50 scale-110 transition-transform duration-700 group-hover:scale-125">
+
+                        <!-- Layer 2: Foreground Mascot (Fully visible) -->
+                        <div class="absolute inset-0 flex items-center justify-center p-4">
+                            <img src="assets/images/projects/project_r_learning_app_v2.png" alt="R-bit Concept"
+                                class="h-full w-auto object-contain drop-shadow-[0_0_15px_rgba(0,243,255,0.3)] transform group-hover:scale-110 transition-transform duration-500">
+                        </div>
+
+                        <div
+                            class="absolute inset-0 bg-deepNavy/10 group-hover:bg-transparent transition-colors duration-300">
+                        </div>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col justify-end relative">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepNavy/90 to-transparent opacity-50"></div>
+                        <div class="relative z-10">
+                            <h3
+                                class="font-serif text-2xl text-white mb-2 group-hover:text-vividAzure transition-colors">
+                                R-bit (Concept)</h3>
+                            <p class="font-sans text-sm text-iceCyan/60 mb-4">A gamified, mobile-first concept for
+                                learning R programming. Reimagining data science education.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">UI/UX</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Concept</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Game</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Card 4: Custom Corpus Tools -->
+            <a href="projects/corpus-tool/index.html" class="project-card group reveal cursor-pointer hover-glow-gold">
+                <div class="glass rounded-xl overflow-hidden h-full flex flex-col">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="assets/images/projects/project_corpus_toolkit.png" alt="Custom Corpus Tools"
+                            class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+                        <div
+                            class="absolute inset-0 bg-deepNavy/20 group-hover:bg-transparent transition-colors duration-300">
+                        </div>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col justify-end relative">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepNavy/90 to-transparent opacity-50"></div>
+                        <div class="relative z-10">
+                            <h3
+                                class="font-serif text-2xl text-white mb-2 group-hover:text-vividAzure transition-colors">
+                                Custom Corpus Tools</h3>
+                            <p class="font-sans text-sm text-iceCyan/60 mb-4">Building a suite of Python-based utilities
+                                for cleaning, processing, and analyzing linguistic data.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Python</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">NLP</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Tooling</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Card 5: Unity Educational Games -->
+            <div class="project-card group reveal cursor-pointer hover-glow-blue" style="transition-delay: 100ms;">
+                <div class="glass rounded-xl overflow-hidden h-full flex flex-col">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="assets/images/projects/project_unity_games.png" alt="Unity Educational Games"
+                            class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+                        <div
+                            class="absolute inset-0 bg-deepNavy/20 group-hover:bg-transparent transition-colors duration-300">
+                        </div>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col justify-end relative">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepNavy/90 to-transparent opacity-50"></div>
+                        <div class="relative z-10">
+                            <h3
+                                class="font-serif text-2xl text-white mb-2 group-hover:text-vividAzure transition-colors">
+                                Unity Educational Games</h3>
+                            <p class="font-sans text-sm text-iceCyan/60 mb-4">Creating immersive game experiences in
+                                Unity designed to teach cognitive science concepts.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Unity</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">C#</span>
+                                <span class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Game
+                                    Dev</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 6: Personal AI Assistant -->
+            <div class="project-card group reveal cursor-pointer hover-glow-blue" style="transition-delay: 200ms;">
+                <div class="glass rounded-xl overflow-hidden h-full flex flex-col">
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="assets/images/projects/project_ai_assistant.png" alt="Personal AI Assistant"
+                            class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+                        <div
+                            class="absolute inset-0 bg-deepNavy/20 group-hover:bg-transparent transition-colors duration-300">
+                        </div>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col justify-end relative">
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepNavy/90 to-transparent opacity-50"></div>
+                        <div class="relative z-10">
+                            <h3
+                                class="font-serif text-2xl text-white mb-2 group-hover:text-vividAzure transition-colors">
+                                Personal AI Assistant</h3>
+                            <p class="font-sans text-sm text-iceCyan/60 mb-4">Developing a custom local AI agent
+                                tailored for academic research and workflow automation.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">LLMs</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">Python</span>
+                                <span
+                                    class="text-xs font-medium bg-white/10 px-2 py-1 rounded text-iceCyan/80">AI</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Memberships Section -->
+    <section class="py-20 px-6 md:px-12 max-w-4xl mx-auto relative z-10 text-center">
+        <h2 class="font-serif text-3xl md:text-4xl mb-12 reveal text-white">Memberships</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal">
+            <div class="glass p-6 rounded-xl hover:bg-white/5 transition-colors">
+                <p class="font-sans text-iceCyan/90 text-lg">European Association for Artificial Intelligence (EurAI)
+                </p>
+            </div>
+            <div class="glass p-6 rounded-xl hover:bg-white/5 transition-colors">
+                <p class="font-sans text-iceCyan/90 text-lg">Finnish Artificial Intelligence Society (FAIS)</p>
+            </div>
+            <div class="glass p-6 rounded-xl hover:bg-white/5 transition-colors">
+                <p class="font-sans text-iceCyan/90 text-lg">Finnish Association for Applied Linguistics (AFinLA)</p>
+            </div>
+            <div class="glass p-6 rounded-xl hover:bg-white/5 transition-colors">
+                <p class="font-sans text-iceCyan/90 text-lg">International Society for the Linguistics of English (ISLE)
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Marquee -->
+    <section class="py-24 relative z-10 overflow-hidden">
+        <div class="marquee-container w-full relative">
+            <div class="flex whitespace-nowrap animate-marquee">
+                <!-- Content duplicated for seamless loop -->
+                <div class="flex items-center gap-16 mx-8">
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Python</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">PyTorch</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">TensorFlow</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Cognitive Linguistics</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">NLP</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Mapbox GL</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Digital Humanities</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Japanese Culture</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Generative AI</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Data Science</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                </div>
+                <div class="flex items-center gap-16 mx-8">
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Python</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">PyTorch</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">TensorFlow</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Cognitive Linguistics</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">NLP</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Mapbox GL</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Digital Humanities</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Japanese Culture</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Generative AI</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                    <span class="text-4xl md:text-6xl font-serif text-white/20 font-bold">Data Science</span>
+                    <span class="text-2xl text-vividAzure">•</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 text-center relative z-10 border-t border-white/5">
+        <p class="font-sans text-iceCyan/40 text-sm">© 2025 Joonas Luukkonen. All rights reserved.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Parallax Effect
+        const parallaxBg = document.getElementById('parallax-bg');
+
+        window.addEventListener('scroll', () => {
+            const scrolled = window.scrollY;
+            const rate = 0.2;
+            const yPos = -(scrolled * rate);
+            parallaxBg.style.transform = `translate3d(0, ${yPos}px, 0)`;
+        });
+
+        // Scroll Reveal
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Dynamic Background Color Shift
+        const bgIndigo = document.getElementById('bg-layer-indigo');
+        const bgGold = document.getElementById('bg-layer-gold');
+        const sectionAbout = document.getElementById('about');
+        const sectionProjects = document.getElementById('projects');
+
+        function updateBackground() {
+            if (!sectionAbout || !sectionProjects) return;
+
+            const scrollY = window.scrollY;
+            const windowHeight = window.innerHeight;
+            const docHeight = document.documentElement.scrollHeight;
+
+            // Calculate positions
+            const aboutCenter = sectionAbout.offsetTop + (sectionAbout.offsetHeight / 2);
+            const projectsCenter = sectionProjects.offsetTop + (sectionProjects.offsetHeight / 2);
+
+            // Current scroll center
+            const scrollCenter = scrollY + (windowHeight / 2);
+
+            // Normalize progress: 0 at About, 1 at Projects
+            let progress = (scrollCenter - aboutCenter) / (projectsCenter - aboutCenter);
+
+            // Clamp progress between 0 and 1
+            progress = Math.max(0, Math.min(1, progress));
+
+            // Apply opacity
+            // Indigo stays visible (base), Gold fades in on top
+            if (bgGold) {
+                bgGold.style.opacity = progress;
+            }
+        }
+
+        window.addEventListener('scroll', updateBackground);
+        window.addEventListener('resize', updateBackground);
+        // Initial call
+        updateBackground();
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // 3D Tilt Effect for Project Cards
+        const cards = document.querySelectorAll('.project-card');
+
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const rotateX = ((y - centerY) / centerY) * -5;
+                const rotateY = ((x - centerX) / centerX) * 5;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+            });
+        });
+
+        // --- Essays Card 3D Animation (Subtle Geo) ---
+        const essaysContainer = document.getElementById('essays-canvas-container');
+        if (essaysContainer) {
+            const scene = new THREE.Scene();
+            // Transparent background to blend with glass card
+            scene.background = null;
+
+            const camera = new THREE.PerspectiveCamera(50, essaysContainer.clientWidth / essaysContainer.clientHeight, 0.1, 100);
+            camera.position.z = 5;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(essaysContainer.clientWidth, essaysContainer.clientHeight);
+            essaysContainer.appendChild(renderer.domElement);
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+            scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0x4f46e5, 1.5);
+            dirLight.position.set(2, 5, 5);
+            scene.add(dirLight);
+
+            // Geometric Shape (Icosahedron wireframe)
+            const geometry = new THREE.IcosahedronGeometry(1.8, 0);
+            const material = new THREE.MeshBasicMaterial({
+                color: 0xfdfbf7, // Paper White (matches Essay theme)
+                wireframe: true,
+                transparent: true,
+                opacity: 0.3
+            });
+            const mesh = new THREE.Mesh(geometry, material);
+            scene.add(mesh);
+
+            // Inner shape
+            const innerGeo = new THREE.OctahedronGeometry(1.0, 0);
+            const innerMat = new THREE.MeshBasicMaterial({
+                color: 0x4f46e5, // Indigo (matches Essay theme)
+                wireframe: true,
+                transparent: true,
+                opacity: 0.6
+            });
+            const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+            scene.add(innerMesh);
+
+            function animateEssays() {
+                requestAnimationFrame(animateEssays);
+                mesh.rotation.x += 0.002;
+                mesh.rotation.y += 0.003;
+                innerMesh.rotation.x -= 0.003;
+                innerMesh.rotation.y -= 0.002;
+                renderer.render(scene, camera);
+            }
+            animateEssays();
+        }
+
+        // --- Game Dev Card 3D Animation (Dodecahedron) ---
+        const gamedevContainer = document.getElementById('gamedev-canvas-container');
+        if (gamedevContainer) {
+            const scene = new THREE.Scene();
+            scene.background = null;
+
+            const camera = new THREE.PerspectiveCamera(50, gamedevContainer.clientWidth / gamedevContainer.clientHeight, 0.1, 100);
+            camera.position.z = 5;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(gamedevContainer.clientWidth, gamedevContainer.clientHeight);
+            gamedevContainer.appendChild(renderer.domElement);
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+            scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0xffbf00, 1.5); // Gold light
+            dirLight.position.set(-2, 5, 5);
+            scene.add(dirLight);
+
+            // Main Shape: Dodecahedron
+            const geometry = new THREE.DodecahedronGeometry(1.6, 0);
+            const material = new THREE.MeshBasicMaterial({
+                color: 0xffbf00, // Gold
+                wireframe: true,
+                transparent: true,
+                opacity: 0.4
+            });
+            const mesh = new THREE.Mesh(geometry, material);
+            scene.add(mesh);
+
+            // Inner Shape: Box
+            const innerGeo = new THREE.BoxGeometry(1.2, 1.2, 1.2);
+            const innerMat = new THREE.MeshBasicMaterial({
+                color: 0xffffff, // White
+                wireframe: true,
+                transparent: true,
+                opacity: 0.6
+            });
+            const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+            scene.add(innerMesh);
+
+            function animateGameDev() {
+                requestAnimationFrame(animateGameDev);
+                mesh.rotation.x -= 0.002;
+                mesh.rotation.y -= 0.003;
+                innerMesh.rotation.x += 0.003; // Opposite spin
+                innerMesh.rotation.y += 0.004;
+                renderer.render(scene, camera);
+            }
+            animateGameDev();
+        }
+    </script>
+</body>
+
+</html>

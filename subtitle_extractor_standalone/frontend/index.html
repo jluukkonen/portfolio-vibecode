@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subtitle Extractor | Corpus Forge</title>
+    <!-- Fonts & Tailwind -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepNavy: '#02040a',
+                        glassBlack: 'rgba(5, 10, 20, 0.7)',
+                        neonBlue: '#00f3ff',
+                        neonPurple: '#bc13fe',
+                        neonGreen: '#0aff68',
+                        offWhite: '#e2e8f0',
+                    },
+                    fontFamily: {
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #02040a;
+            color: #e2e8f0;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .glass-input:focus {
+            border-color: #0aff68;
+            outline: none;
+            box-shadow: 0 0 10px rgba(10, 255, 104, 0.1);
+        }
+
+        .grid-bg {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #02040a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0aff68;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen relative overflow-x-hidden selection:bg-neonGreen/30 selection:text-white">
+
+    <!-- Background -->
+    <div class="fixed inset-0 grid-bg pointer-events-none z-0"></div>
+    <div class="fixed inset-0 bg-gradient-to-b from-transparent via-deepNavy/80 to-deepNavy pointer-events-none z-0">
+    </div>
+
+    <!-- Nav -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-6 mix-blend-difference text-white">
+        <a href="index.html" class="flex items-center gap-2 group w-fit">
+            <span class="font-mono text-neonGreen group-hover:-translate-x-1 transition-transform">←</span>
+            <span class="font-display tracking-widest text-sm">RETURN_FORGE</span>
+        </a>
+    </nav>
+
+    <main class="relative z-10 pt-32 px-6 md:px-12 max-w-7xl mx-auto pb-24">
+
+        <header class="mb-12 flex flex-col md:flex-row justify-between items-end gap-4 border-b border-white/10 pb-8">
+            <div>
+                <h1 class="text-4xl md:text-5xl font-display font-bold text-white mb-2">
+                    SUBTITLE_<span class="text-neonGreen">EXTRACTOR</span>
+                </h1>
+                <p class="font-mono text-white/50 text-sm">> EXTRACTING_CAPTIONS_FROM_YOUTUBE_DATA_API</p>
+            </div>
+            <div class="hidden md:block font-mono text-xs text-right text-white/40">
+                TOOL_ID: SUB_01<br>
+                SECURE_MODE: ACTIVE
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Left Panel: Controls -->
+            <div class="lg:col-span-1 space-y-6">
+
+                <!-- Config -->
+                <div class="glass p-6 rounded-xl">
+                    <label class="block font-mono text-xs text-neonGreen mb-4 uppercase tracking-widest">Extraction
+                        Method</label>
+                    <div class="flex space-x-2 mb-4">
+                        <button id="mode-proxy"
+                            class="flex-1 bg-neonPurple/20 border border-neonPurple text-white py-2 rounded text-xs hover:bg-neonPurple/40 transition active-mode">Universal
+                            Proxy</button>
+                        <button id="mode-oauth"
+                            class="flex-1 bg-black/40 border border-white/10 text-white/50 py-2 rounded text-xs hover:bg-white/10 transition">Creator
+                            (OAuth)</button>
+                    </div>
+
+                    <div id="config-proxy">
+                        <p class="text-[10px] text-white/40 mb-2">Extracts Public Subtitles via Backend Service.</p>
+                        <div class="flex items-center space-x-2 mb-2">
+                            <div class="w-2 h-2 rounded-full bg-green-500" id="backend-status-dot"></div>
+                            <span class="text-xs font-mono text-white/60" id="backend-status-text">Backend:
+                                Checking...</span>
+                        </div>
+                    </div>
+
+                    <div id="config-oauth" class="hidden">
+                        <label class="block font-mono text-xs text-neonGreen mb-2 uppercase tracking-widest">Client ID
+                            (OAuth)</label>
+                        <input type="text" id="client-id" placeholder="YOUR_CLIENT_ID..."
+                            class="w-full glass-input px-4 py-3 rounded font-mono text-sm mb-2">
+                        <button id="auth-btn"
+                            class="w-full bg-deepNavy border border-white/20 text-white font-mono py-2 rounded mb-2 hover:bg-white/10 transition">G
+                            Sign In</button>
+                        <p id="auth-status" class="text-[10px] text-white/30 text-center">Status: Unauthenticated</p>
+                    </div>
+                </div>
+
+                <div class="glass p-6 rounded-xl space-y-4">
+                    <div>
+                        <label class="block font-mono text-xs text-white/60 mb-2">TARGET URL</label>
+                        <input type="text" id="youtube-url" placeholder="https://youtube.com/watch?v=..."
+                            class="w-full glass-input px-4 py-3 rounded font-mono text-sm">
+                    </div>
+                </div>
+
+                <!-- Config -->
+                <div class="glass p-6 rounded-xl space-y-4">
+                    <div>
+                        <label class="block font-mono text-xs text-white/60 mb-2">LANGUAGE</label>
+                        <select id="language-select"
+                            class="w-full glass-input px-4 py-2 rounded font-mono text-sm bg-deepNavy">
+                            <option value="en">English (en)</option>
+                            <option value="auto">Auto-Detect</option>
+                            <option value="es">Spanish (es)</option>
+                            <option value="fr">French (fr)</option>
+                            <option value="de">German (de)</option>
+                            <option value="it">Italian (it)</option>
+                            <option value="ja">Japanese (ja)</option>
+                            <option value="ko">Korean (ko)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-mono text-xs text-white/60 mb-2">OUTPUT_FORMAT</label>
+                        <select id="html-template"
+                            class="w-full glass-input px-4 py-2 rounded font-mono text-sm bg-deepNavy">
+                            <option value="simple">Clean Text (Readable)</option>
+                            <option value="minimal">Minimal (Timestamped)</option>
+                            <option value="modern">Modern (Styled Card)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <button id="extract-btn"
+                    class="w-full bg-neonGreen/10 hover:bg-neonGreen/20 border border-neonGreen/50 text-neonGreen font-mono py-4 rounded-xl transition-all hover:shadow-[0_0_20px_rgba(10,255,104,0.2)] flex items-center justify-center gap-2 group">
+                    <span>> INITIATE_EXTRACTION</span>
+                    <span class="group-hover:translate-x-1 transition-transform">→</span>
+                </button>
+
+                <!-- Hidden/Used by JS logic but hidden in UI -->
+                <div id="progress-section" class="hidden glass p-4 rounded-xl border border-neonGreen/30">
+                    <div class="flex justify-between text-xs font-mono text-neonGreen mb-2">
+                        <span>STATUS:</span>
+                        <span id="progress-text">PROCESSING...</span>
+                    </div>
+                    <div class="w-full bg-white/5 h-1 rounded overflow-hidden">
+                        <div id="progress-fill" class="h-full bg-neonGreen w-0 transition-all duration-300"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Panel: Output -->
+            <div class="lg:col-span-2 flex flex-col h-full min-h-[500px]">
+                <div class="glass flex-1 rounded-xl p-6 relative overflow-hidden flex flex-col">
+
+                    <!-- Toolbar -->
+                    <div class="flex justify-between items-center mb-4 border-b border-white/5 pb-4">
+                        <h3 class="font-display font-bold text-white">OUTPUT_CONSOLE</h3>
+                        <div class="flex gap-2" id="result-actions" style="display:none;">
+                            <button id="preview-btn"
+                                class="px-3 py-1.5 rounded bg-white/5 hover:bg-white/10 text-xs font-mono text-white transition-colors">PREVIEW</button>
+                            <button id="copy-btn"
+                                class="px-3 py-1.5 rounded bg-white/5 hover:bg-white/10 text-xs font-mono text-white transition-colors">COPY</button>
+                            <button id="download-btn"
+                                class="px-3 py-1.5 rounded bg-neonGreen/10 hover:bg-neonGreen/20 text-xs font-mono text-neonGreen transition-colors">DOWNLOAD</button>
+                        </div>
+                    </div>
+
+                    <!-- Terminal Output Window -->
+                    <div id="result-section"
+                        class="flex-1 overflow-y-auto font-mono text-sm text-white/70 space-y-1 hidden">
+                        <div id="subtitle-text" class="whitespace-pre-wrap"></div>
+                    </div>
+
+                    <!-- Placeholder State -->
+                    <div id="placeholder-state"
+                        class="absolute inset-0 flex items-center justify-center flex-col text-white/20 pointer-events-none">
+                        <span class="text-4xl mb-4">⌨️</span>
+                        <span class="font-mono text-sm">WAITING_FOR_INPUT...</span>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Preview Modal (Hidden) -->
+        <div id="preview-modal"
+            class="fixed inset-0 z-[100] bg-black/80 backdrop-blur flex items-center justify-center p-6 hidden">
+            <div
+                class="bg-[#0a0a0a] w-full max-w-4xl h-[80vh] rounded-xl border border-white/10 flex flex-col relative shadow-2xl">
+                <div class="h-12 border-b border-white/10 flex items-center justify-between px-6 bg-white/5">
+                    <span class="font-mono text-xs text-white/50">PREVIEW_MODE</span>
+                    <button id="close-preview" class="text-white/50 hover:text-white">✕</button>
+                </div>
+                <iframe id="preview-iframe" class="flex-1 w-full bg-white"></iframe>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Hidden element needed by original JS -->
+    <div id="extraction-method" style="display:none;" value="youtube-api"></div>
+    <div id="api-key-group" style="display:none;"></div> <!-- kept for safety if logic checks it -->
+    <button id="test-api-btn" style="display:none;"></button>
+    <div id="api-key-help" style="display:none;"></div>
+
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/subtitles.js"></script>
+    <!-- Command Palette Removed for Isolation -->
+
+</body>
+
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Essays | Joonas Luukkonen</title>
+    <meta name="description"
+        content="A curated collection of academic writings and thoughts on language and technology." />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Essays & Notes | Joonas Luukkonen" />
+    <meta property="og:description"
+        content="Academic writings on Second Language Acquisition, AI, and Neurotechnology." />
+    <meta property="og:image" content="https://joonasluukkonen.fi/assets/images/preview-essays.png" />
+    <meta property="twitter:card" content="summary_large_image" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'paper-bg': '#fdfbf7',
+                        'ink-black': '#1a1a1a',
+                        'duo-green': '#58cc02',
+                        'deepNavy': '#050A14',
+                        'vividAzure': '#2D8CFF',
+                        'iceCyan': '#D0F0FF',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles */
+        body {
+            background-color: #050A14;
+            color: #D0F0FF;
+        }
+
+        /* Animation Utilities */
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-vividAzure selection:text-deepNavy overflow-x-hidden">
+
+    <!-- 3D Background Container -->
+    <div id="canvas-container" class="fixed inset-0 z-0 pointer-events-none w-full h-full"></div>
+
+    <!-- Sticky Back Button -->
+    <a href="index.html"
+        class="fixed top-8 left-8 z-50 font-sans text-sm font-bold text-vividAzure hover:text-white no-underline bg-deepNavy/80 backdrop-blur-sm px-4 py-2 rounded-full border border-white/10 shadow-sm transition-all hover:scale-105">
+        ← Home
+    </a>
+
+    <!-- Content -->
+    <main class="relative z-10 min-h-[100dvh] flex flex-col items-center justify-center px-6 text-center py-20">
+        <div class="max-w-4xl animate-fade-in-up">
+            <p class="font-sans text-vividAzure tracking-widest uppercase text-xs md:text-sm mb-4 font-semibold">
+                Archive
+            </p>
+            <h1 class="font-serif font-bold text-5xl md:text-7xl text-white mb-6 tracking-tight leading-tight">
+                Essays & <span class="italic text-iceCyan/60">Notes</span>
+            </h1>
+            <p class="font-sans text-iceCyan/60 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed mb-16">
+                A curated collection of academic writings, research notes, and thoughts on the intersection of language
+                and technology.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full text-left">
+                <!-- Essay Card 1 (AI Companion) -->
+                <a href="essays/ai-companion/index.html" class="group block">
+                    <div
+                        class="bg-[#fdfbf7] p-8 rounded-2xl shadow-lg border border-white/5 h-full hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+                        <!-- Top Accent -->
+                        <div class="absolute top-0 left-0 w-full h-1 bg-vividAzure"></div>
+
+                        <div class="flex items-center justify-between mb-4">
+                            <span
+                                class="text-xs font-sans font-bold text-vividAzure tracking-widest uppercase bg-blue-50 px-2 py-1 rounded">Academic
+                                Essay</span>
+                            <span class="text-xs font-sans text-stone-400">2025</span>
+                        </div>
+                        <h2
+                            class="font-serif text-2xl text-ink-black mb-3 group-hover:text-vividAzure transition-colors">
+                            Neuro-SLA: Redefining Language
+                        </h2>
+                        <p class="font-sans text-sm text-stone-600 leading-relaxed mb-6">
+                            Emergent neurotechnologies, AI, and the reconceptualisation of second language acquisition.
+                        </p>
+                        <div class="flex items-center text-vividAzure text-sm font-medium tracking-wide">
+                            Read Essay <span
+                                class="ml-2 transform group-hover:translate-x-1 transition-transform">→</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Essay Card 2 (Confidence) -->
+                <a href="essays/confidence/index.html" class="group block">
+                    <div
+                        class="bg-[#fdfbf7] p-8 rounded-2xl shadow-lg border border-white/5 h-full hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+                        <!-- Top Accent -->
+                        <div class="absolute top-0 left-0 w-full h-1 bg-indigo-600"></div>
+
+                        <div class="flex items-center justify-between mb-4">
+                            <span
+                                class="text-xs font-sans font-bold text-indigo-600 tracking-widest uppercase bg-indigo-50 px-2 py-1 rounded">Interactive
+                                Report</span>
+                            <span class="text-xs font-sans text-stone-400">2025</span>
+                        </div>
+                        <h2
+                            class="font-serif text-2xl text-ink-black mb-3 group-hover:text-indigo-600 transition-colors">
+                            Finding Confidence
+                        </h2>
+                        <p class="font-sans text-sm text-stone-600 leading-relaxed mb-6">
+                            A visualization of Willingness to Communicate (WTC) in a Japanese English learner.
+                        </p>
+                        <div class="flex items-center text-indigo-600 text-sm font-medium tracking-wide">
+                            Read Report <span
+                                class="ml-2 transform group-hover:translate-x-1 transition-transform">→</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Essay Card 2 (GenAI Self-Efficacy) -->
+                <a href="essays/genai-self-efficacy/index.html" class="group block">
+                    <div
+                        class="bg-[#fdfbf7] p-8 rounded-2xl shadow-lg border border-white/5 h-full hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+                        <!-- Top Accent -->
+                        <div class="absolute top-0 left-0 w-full h-1 bg-duo-green"></div>
+
+                        <div class="flex items-center justify-between mb-4">
+                            <span
+                                class="text-xs font-sans font-bold text-duo-green tracking-widest uppercase bg-green-50 px-2 py-1 rounded">Reflection</span>
+                            <span class="text-xs font-sans text-stone-400">2025</span>
+                        </div>
+                        <h2
+                            class="font-serif text-2xl text-ink-black mb-3 group-hover:text-duo-green transition-colors">
+                            Self-Efficacy in GenAI
+                        </h2>
+                        <p class="font-sans text-sm text-stone-600 leading-relaxed mb-6">
+                            A reflective summary on self-efficacy development in generative AI-based language learning.
+                        </p>
+                        <div class="flex items-center text-duo-green text-sm font-medium tracking-wide">
+                            Read Summary <span
+                                class="ml-2 transform group-hover:translate-x-1 transition-transform">→</span>
+                        </div>
+                    </div>
+                </a>
+
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // --- Scene Setup ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        // Fog to blend background (Dark Navy)
+        scene.fog = new THREE.Fog(0x050A14, 10, 30);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0, 20);
+
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // --- Constellation Effect ---
+        const particleCount = 60;
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const velocities = [];
+
+        for (let i = 0; i < particleCount; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 30;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 30;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 10;
+
+            velocities.push({
+                x: (Math.random() - 0.5) * 0.02,
+                y: (Math.random() - 0.5) * 0.02,
+                z: (Math.random() - 0.5) * 0.02
+            });
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        // Material for dots (White/Cyan)
+        const pointsMaterial = new THREE.PointsMaterial({
+            color: 0xD0F0FF, // Ice Cyan
+            size: 0.15,
+            transparent: true,
+            opacity: 0.6
+        });
+
+        const points = new THREE.Points(geometry, pointsMaterial);
+        scene.add(points);
+
+        // Lines connecting dots (Faint Cyan)
+        const lineMaterial = new THREE.LineBasicMaterial({
+            color: 0x2D8CFF, // Vivid Azure
+            transparent: true,
+            opacity: 0.15
+        });
+
+        const linesGeometry = new THREE.BufferGeometry();
+        const lines = new THREE.LineSegments(linesGeometry, lineMaterial);
+        scene.add(lines);
+
+        // --- Animation Loop ---
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const positions = points.geometry.attributes.position.array;
+
+            // Update positions
+            for (let i = 0; i < particleCount; i++) {
+                positions[i * 3] += velocities[i].x;
+                positions[i * 3 + 1] += velocities[i].y;
+                positions[i * 3 + 2] += velocities[i].z;
+
+                // Bounce off bounds (simplified)
+                if (Math.abs(positions[i * 3]) > 15) velocities[i].x *= -1;
+                if (Math.abs(positions[i * 3 + 1]) > 15) velocities[i].y *= -1;
+                if (Math.abs(positions[i * 3 + 2]) > 5) velocities[i].z *= -1;
+            }
+            points.geometry.attributes.position.needsUpdate = true;
+
+            // Update lines (connect close particles)
+            const linePositions = [];
+            const connectDistance = 6;
+
+            for (let i = 0; i < particleCount; i++) {
+                for (let j = i + 1; j < particleCount; j++) {
+                    const dx = positions[i * 3] - positions[j * 3];
+                    const dy = positions[i * 3 + 1] - positions[j * 3 + 1];
+                    const dz = positions[i * 3 + 2] - positions[j * 3 + 2];
+                    const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+                    if (dist < connectDistance) {
+                        linePositions.push(
+                            positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2],
+                            positions[j * 3], positions[j * 3 + 1], positions[j * 3 + 2]
+                        );
+                    }
+                }
+            }
+
+            lines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+
+            // Gentle rotation
+            points.rotation.y += 0.001;
+            lines.rotation.y += 0.001;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // --- Resize Handler ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+
+    <!-- Command Palette Script -->
+    <script src="assets/js/command-palette.js?v=4"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.CommandPalette) new window.CommandPalette();
+        });
+    </script>
+</body>
+
+</html>
